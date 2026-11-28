@@ -65,7 +65,8 @@ function ReelCard({ reel, n, total, t }: { reel: Reel; n: number; total: number;
   const label = badge(t, reel.verdict);
   const myth = reel.myth || reel.title;
   // A stated myth gets struck out; a headline (the fact-checker's own words) does not.
-  const stated = !!reel.myth && reel.myth.trim() !== reel.title.trim();
+  // Common myths are always stated myths; a live article's "myth" may just repeat its headline.
+  const stated = !!reel.myth && (!reel.fresh || reel.myth.trim() !== reel.title.trim());
   return (
     <li className="reel">
       <div className="reel-top small">

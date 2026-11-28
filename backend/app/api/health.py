@@ -1,5 +1,6 @@
 """Liveness and readiness endpoints."""
 
+import os
 from collections.abc import Awaitable, Callable
 from typing import Annotated
 
@@ -18,6 +19,8 @@ Checker = Callable[[], Awaitable[bool]]
 class Health(BaseModel):
     status: str
     version: str
+    # The git commit being served, so you can tell whether a deploy went out (Render sets it).
+    commit: str | None = None
 
 
 class Readiness(BaseModel):
@@ -34,7 +37,8 @@ def get_checkers(settings: Annotated[Settings, Depends(get_settings)]) -> dict[s
 
 @router.get("/health", response_model=Health)
 async def health() -> Health:
-    return Health(status="ok", version=__version__)
+    commit = os.environ.get("RENDER_GIT_COMMIT") or os.environ.get("GIT_COMMIT")
+    return Health(status="ok", version=__version__, commit=commit[:7] if commit else None)
 
 
 @router.get("/health/ready", response_model=Readiness)
