@@ -78,8 +78,9 @@ class Settings(BaseSettings):
     ncbi_api_key: SecretStr | None = None
     search_provider: Literal["brave", "none"] = "brave"
     search_api_key: SecretStr | None = None
-    # GDELT news search (free, no key, many languages)
-    gdelt_enabled: bool = True
+    # GDELT news search (free, no key, many languages). Off by default: in Nov 2026 tests it
+    # timed out or sent non-JSON on 4 of 5 searches, which only used up the research time.
+    gdelt_enabled: bool = False
 
     # Fact-check index (Phase 3)
     factcheck_index_enabled: bool = False

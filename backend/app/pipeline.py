@@ -31,6 +31,7 @@ from app.matching.factcheck_index import FactCheckIndex
 from app.matching.verdict_cache import CachedVerdict, VerdictCache, entry_for, reuse
 from app.modality.media import temp_workdir
 from app.modality.process import (
+    W_MEDIA_FAILED,
     MediaProviders,
     ProcessedContent,
     ProgressFn,
@@ -49,6 +50,11 @@ log = get_logger(__name__)
 NO_CLAIM_EXPLANATION = (
     "I did not find a factual claim to check in this message. Send me a message, forward, "
     "or rumor that states something as a fact, and I will check it."
+)
+# Nothing to check because the link or file would not open (e.g. a site that blocks servers).
+NOTHING_OPENED_EXPLANATION = (
+    "I could not open what you sent. Some sites block automatic readers. Copy the text of the "
+    "message or article and paste it here, or send a screenshot, and I will check it."
 )
 
 
@@ -319,7 +325,9 @@ async def _run(
         overall, confidence = overall_verdict(judgements)
         explanation = _combined_explanation(extraction, judgements)
     else:
-        overall, confidence, explanation = Verdict.UNVERIFIED, Confidence.LOW, NO_CLAIM_EXPLANATION
+        failed = W_MEDIA_FAILED in processed.warnings
+        overall, confidence = Verdict.UNVERIFIED, Confidence.LOW
+        explanation = NOTHING_OPENED_EXPLANATION if failed else NO_CLAIM_EXPLANATION
 
     warnings = topic_rules.warnings(
         extraction, judgements, by_id, sources_disagree=any(d.judges_disagree for d in decisions)
