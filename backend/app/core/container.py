@@ -21,6 +21,7 @@ from app.modality.process import MediaFetcher, MediaProviders
 from app.pipeline import Deps, PipelineConfig
 from app.research.sources.base import Source
 from app.research.sources.factcheck_api import GoogleFactCheckSource
+from app.research.sources.known import KnownFactChecksSource
 from app.research.sources.news import BraveNewsSource, GdeltNewsSource
 from app.research.sources.pubmed import PubMedSource
 from app.research.sources.semantic_scholar import SemanticScholarSource
@@ -63,10 +64,14 @@ def build_http_client(settings: Settings) -> httpx.AsyncClient:
 
 def build_sources(settings: Settings, http: httpx.AsyncClient) -> list[Source]:
     sources: list[Source] = []
+    # Vetted myths + fact-checkers' feeds: no key, always on, looked up first for every claim.
+    sources.append(KnownFactChecksSource(http))
     if key := _secret(settings.google_factcheck_api_key):
         sources.append(GoogleFactCheckSource(http, key))
-    # Semantic Scholar and PubMed work without a key (lower rate limits).
-    sources.append(SemanticScholarSource(http, _secret(settings.semantic_scholar_api_key)))
+    # Without a key Semantic Scholar answers 429 after about one search, which only burns the
+    # research time budget; PubMed's keyless limit is fine.
+    if s2_key := _secret(settings.semantic_scholar_api_key):
+        sources.append(SemanticScholarSource(http, s2_key))
     sources.append(PubMedSource(http, _secret(settings.ncbi_api_key)))
     if settings.search_provider == "brave" and (key := _secret(settings.search_api_key)):
         sources.append(BraveWebSearchSource(http, key))
