@@ -19,6 +19,14 @@ async def test_finds_vetted_myth() -> None:
     assert found and found[0].publisher == "NHS" and found[0].rating == "False"
 
 
+async def test_finds_newer_vetted_myths() -> None:
+    flu = await _source().search("Getting the flu shot gives you the flu")
+    assert flu and flu[0].publisher == "CDC" and "flu" in flu[0].url
+    hiv = await _source().search("You can catch HIV by sharing food with someone")
+    assert hiv and hiv[0].url.endswith("/hiv/causes/index.html")
+    assert await _source().search("Washing hands with soap prevents infections") == []
+
+
 async def test_finds_feed_fact_check() -> None:
     item = FeedItem(
         title="Fake video of Prince Harry shoving Meghan circulates online",
