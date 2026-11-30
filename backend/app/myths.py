@@ -21,6 +21,7 @@ WHO_COVID = (
 )
 NCI = "https://www.cancer.gov/about-cancer/causes-prevention/risk/myths"
 NWS = "https://www.weather.gov/safety/lightning-myths"
+CDC_HIV = "https://www.cdc.gov/hiv/causes/index.html"
 
 MYTHS: tuple[Myth, ...] = (
     Myth(
@@ -142,5 +143,101 @@ MYTHS: tuple[Myth, ...] = (
         url="https://www.health.harvard.edu/pain/does-cracking-knuckles-cause-arthritis",
         topic="Health",
         words=("knuckles", "cracking", "arthritis", "joints"),
+    ),
+    Myth(
+        myth="The flu shot can give you the flu.",
+        truth="Flu vaccines can't cause flu. A sore arm or mild aches for a day or two aren't flu.",
+        publisher="CDC",
+        url="https://www.cdc.gov/flu/prevention/misconceptions.html",
+        topic="Vaccines",
+        words=("flu", "influenza", "shot", "vaccine", "vaccines", "jab", "sick"),
+    ),
+    Myth(
+        myth="Getting several vaccines at once overloads a baby's immune system.",
+        truth="A baby fights off thousands of germs a day. Vaccines add only a tiny fraction.",
+        publisher="CDC",
+        url="https://www.cdc.gov/vaccines-children/about/index.html",
+        topic="Vaccines",
+        words=("vaccine", "vaccines", "baby", "babies", "immune", "overload", "schedule", "child"),
+    ),
+    Myth(
+        myth="Cancer is contagious.",
+        truth="You can't catch cancer from someone, except in very rare organ transplant cases.",
+        publisher="National Cancer Institute",
+        url=NCI,
+        topic="Health",
+        words=("cancer", "contagious", "catch", "spread", "touch"),
+    ),
+    Myth(
+        myth="Cancer surgery or a biopsy makes cancer spread.",
+        truth="The chance of that is extremely low, because surgeons take steps to prevent it.",
+        publisher="National Cancer Institute",
+        url=NCI,
+        topic="Health",
+        words=("cancer", "surgery", "biopsy", "spread", "tumor", "operation"),
+    ),
+    Myth(
+        myth="Exposing a tumor to air during surgery makes cancer spread.",
+        truth="Air doesn't make tumors grow faster or make cancer spread.",
+        publisher="National Cancer Institute",
+        url=NCI,
+        topic="Health",
+        words=("cancer", "air", "surgery", "tumor", "spread", "exposed"),
+    ),
+    Myth(
+        myth="Power lines cause cancer.",
+        truth="Their low-energy fields don't damage genes, and the best studies show no link.",
+        publisher="National Cancer Institute",
+        url=NCI,
+        topic="Technology",
+        words=("power", "lines", "electricity", "cancer", "radiation", "pylon", "electric"),
+    ),
+    Myth(
+        myth="If it isn't raining, you're safe from lightning.",
+        truth="Lightning often strikes more than three miles from the storm, far from the rain.",
+        publisher="US National Weather Service",
+        url=NWS,
+        topic="Safety",
+        words=("lightning", "rain", "raining", "storm", "thunder", "clouds", "safe"),
+    ),
+    Myth(
+        myth="Touching someone struck by lightning will electrocute you.",
+        truth="The body doesn't store electricity. It's safe to touch them and give first aid.",
+        publisher="US National Weather Service",
+        url=NWS,
+        topic="Safety",
+        words=("lightning", "struck", "victim", "touch", "electrocute", "electricity"),
+    ),
+    Myth(
+        myth="Metal, jewelry or a phone attracts lightning.",
+        truth="Height, shape and isolation decide where it strikes. Metal makes no difference.",
+        publisher="US National Weather Service",
+        url=NWS,
+        topic="Safety",
+        words=("lightning", "metal", "jewelry", "phone", "attract", "attracts", "storm"),
+    ),
+    Myth(
+        myth="Lying flat on the ground protects you from lightning.",
+        truth="Lying flat raises your risk from the current that spreads through the ground.",
+        publisher="US National Weather Service",
+        url=NWS,
+        topic="Safety",
+        words=("lightning", "lying", "flat", "ground", "crouch", "storm"),
+    ),
+    Myth(
+        myth="You can get HIV from sharing food or touching someone.",
+        truth="HIV doesn't spread through food, touch or saliva. Closed-mouth kissing is safe too.",
+        publisher="CDC",
+        url=CDC_HIV,
+        topic="Health",
+        words=("hiv", "aids", "food", "touch", "touching", "kiss", "kissing", "saliva", "spread"),
+    ),
+    Myth(
+        myth="Sunscreen ingredients sold in the US harm your health.",
+        truth="Science doesn't show that any sunscreen ingredient sold in the US is harmful.",
+        publisher="American Academy of Dermatology",
+        url="https://www.aad.org/media/stats-sunscreen",
+        topic="Health",
+        words=("sunscreen", "sunblock", "chemicals", "toxic", "skin", "harmful"),
     ),
 )

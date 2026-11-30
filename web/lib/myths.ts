@@ -114,5 +114,89 @@ export const BAKED_MYTHS: BakedMyth[] = [
     "publisher": "Harvard Health",
     "url": "https://www.health.harvard.edu/pain/does-cracking-knuckles-cause-arthritis",
     "topic": "Health"
+  },
+  {
+    "myth": "The flu shot can give you the flu.",
+    "truth": "Flu vaccines can't cause flu. A sore arm or mild aches for a day or two aren't flu.",
+    "publisher": "CDC",
+    "url": "https://www.cdc.gov/flu/prevention/misconceptions.html",
+    "topic": "Vaccines"
+  },
+  {
+    "myth": "Getting several vaccines at once overloads a baby's immune system.",
+    "truth": "A baby fights off thousands of germs a day. Vaccines add only a tiny fraction.",
+    "publisher": "CDC",
+    "url": "https://www.cdc.gov/vaccines-children/about/index.html",
+    "topic": "Vaccines"
+  },
+  {
+    "myth": "Cancer is contagious.",
+    "truth": "You can't catch cancer from someone, except in very rare organ transplant cases.",
+    "publisher": "National Cancer Institute",
+    "url": "https://www.cancer.gov/about-cancer/causes-prevention/risk/myths",
+    "topic": "Health"
+  },
+  {
+    "myth": "Cancer surgery or a biopsy makes cancer spread.",
+    "truth": "The chance of that is extremely low, because surgeons take steps to prevent it.",
+    "publisher": "National Cancer Institute",
+    "url": "https://www.cancer.gov/about-cancer/causes-prevention/risk/myths",
+    "topic": "Health"
+  },
+  {
+    "myth": "Exposing a tumor to air during surgery makes cancer spread.",
+    "truth": "Air doesn't make tumors grow faster or make cancer spread.",
+    "publisher": "National Cancer Institute",
+    "url": "https://www.cancer.gov/about-cancer/causes-prevention/risk/myths",
+    "topic": "Health"
+  },
+  {
+    "myth": "Power lines cause cancer.",
+    "truth": "Their low-energy fields don't damage genes, and the best studies show no link.",
+    "publisher": "National Cancer Institute",
+    "url": "https://www.cancer.gov/about-cancer/causes-prevention/risk/myths",
+    "topic": "Technology"
+  },
+  {
+    "myth": "If it isn't raining, you're safe from lightning.",
+    "truth": "Lightning often strikes more than three miles from the storm, far from the rain.",
+    "publisher": "US National Weather Service",
+    "url": "https://www.weather.gov/safety/lightning-myths",
+    "topic": "Safety"
+  },
+  {
+    "myth": "Touching someone struck by lightning will electrocute you.",
+    "truth": "The body doesn't store electricity. It's safe to touch them and give first aid.",
+    "publisher": "US National Weather Service",
+    "url": "https://www.weather.gov/safety/lightning-myths",
+    "topic": "Safety"
+  },
+  {
+    "myth": "Metal, jewelry or a phone attracts lightning.",
+    "truth": "Height, shape and isolation decide where it strikes. Metal makes no difference.",
+    "publisher": "US National Weather Service",
+    "url": "https://www.weather.gov/safety/lightning-myths",
+    "topic": "Safety"
+  },
+  {
+    "myth": "Lying flat on the ground protects you from lightning.",
+    "truth": "Lying flat raises your risk from the current that spreads through the ground.",
+    "publisher": "US National Weather Service",
+    "url": "https://www.weather.gov/safety/lightning-myths",
+    "topic": "Safety"
+  },
+  {
+    "myth": "You can get HIV from sharing food or touching someone.",
+    "truth": "HIV doesn't spread through food, touch or saliva. Closed-mouth kissing is safe too.",
+    "publisher": "CDC",
+    "url": "https://www.cdc.gov/hiv/causes/index.html",
+    "topic": "Health"
+  },
+  {
+    "myth": "Sunscreen ingredients sold in the US harm your health.",
+    "truth": "Science doesn't show that any sunscreen ingredient sold in the US is harmful.",
+    "publisher": "American Academy of Dermatology",
+    "url": "https://www.aad.org/media/stats-sunscreen",
+    "topic": "Health"
   }
 ];
