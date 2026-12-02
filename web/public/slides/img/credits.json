@@ -1,0 +1,102 @@
+[
+ {
+  "round": 1,
+  "file": "round01.jpg",
+  "answer": "ai",
+  "what": "Adobe Firefly",
+  "title": "Adobe Firefly generated landscape photography.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Adobe_Firefly_generated_landscape_photography.jpg",
+  "license": "Public domain",
+  "artist": "Adobe Firefly Image 3, prompted by Jiří Vedral"
+ },
+ {
+  "round": 2,
+  "file": "round02.jpg",
+  "answer": "real",
+  "what": "Rainbow eucalyptus tree bark, Maui",
+  "title": "Starr-130214-1575-Eucalyptus deglupta-bark-Waihee-Maui (25112573891).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Starr-130214-1575-Eucalyptus_deglupta-bark-Waihee-Maui_(25112573891).jpg",
+  "license": "CC BY 3.0 us",
+  "artist": "Forest and Kim Starr"
+ },
+ {
+  "round": 3,
+  "file": "round03.jpg",
+  "answer": "ai",
+  "what": "Google Imagen 4",
+  "title": "Illuminated Valley in the Afternoon (Imagen 4.0).webp",
+  "page": "https://commons.wikimedia.org/wiki/File:Illuminated_Valley_in_the_Afternoon_(Imagen_4.0).webp",
+  "license": "Public domain",
+  "artist": "VulcanSphere"
+ },
+ {
+  "round": 4,
+  "file": "round04.jpg",
+  "answer": "real",
+  "what": "Zhangye Danxia 'rainbow mountains', China",
+  "title": "Danxia-landform-1562852.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Danxia-landform-1562852.jpg",
+  "license": "CC0",
+  "artist": "iamangela9"
+ },
+ {
+  "round": 5,
+  "file": "round05.jpg",
+  "answer": "ai",
+  "what": "Google Gemini",
+  "title": "Human Settlement Surrounded by Cliffs Gemini Generated.png",
+  "page": "https://commons.wikimedia.org/wiki/File:Human_Settlement_Surrounded_by_Cliffs_Gemini_Generated.png",
+  "license": "Public domain",
+  "artist": "Kusuma Bintari"
+ },
+ {
+  "round": 6,
+  "file": "round06.jpg",
+  "answer": "real",
+  "what": "Blue dragon sea slug (Glaucus atlanticus)",
+  "title": "Glaucus atlanticus 1 cropped.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Glaucus_atlanticus_1_cropped.jpg",
+  "license": "CC BY 2.0",
+  "artist": "Taro Taylor from Sydney, Australia"
+ },
+ {
+  "round": 7,
+  "file": "round07.jpg",
+  "answer": "ai",
+  "what": "ChatGPT",
+  "title": "ChatGPT image of a moonlit forest.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:ChatGPT_image_of_a_moonlit_forest.jpg",
+  "license": "Public domain",
+  "artist": "ChatGPT"
+ },
+ {
+  "round": 8,
+  "file": "round08.jpg",
+  "answer": "real",
+  "what": "Glass frog: you can see its organs",
+  "title": "Flickr - ggallice - Glass frog (4) cropped.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Flickr_-_ggallice_-_Glass_frog_(4)_cropped.jpg",
+  "license": "CC BY 2.0",
+  "artist": "Geoff Gallice from Gainesville, FL, USA"
+ },
+ {
+  "round": 9,
+  "file": "round09.jpg",
+  "answer": "ai",
+  "what": "Stable Diffusion 3.5",
+  "title": "Late Afternoon Cloudy Valley (SD3.5).webp",
+  "page": "https://commons.wikimedia.org/wiki/File:Late_Afternoon_Cloudy_Valley_(SD3.5).webp",
+  "license": "Public domain",
+  "artist": "VulcanSphere"
+ },
+ {
+  "round": 10,
+  "file": "round10.jpg",
+  "answer": "real",
+  "what": "Mammatus clouds over Tulsa, 1973 (NOAA)",
+  "title": "Mammatus-clouds-Tulsa-1973.png",
+  "page": "https://commons.wikimedia.org/wiki/File:Mammatus-clouds-Tulsa-1973.png",
+  "license": "Public domain",
+  "artist": "NOAA"
+ }
+]

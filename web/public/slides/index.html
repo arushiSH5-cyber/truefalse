@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can You Spot the Fake?</title>
+<meta name="description" content="TrueFalse presentation: an AI-or-real picture game, myths that sound true checked live by a panel of AI judges, and how it works.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fff6ee; --card: #ffffff; --ink: #2a2233; --soft: #6e6478; --line: #2a2233;
+  --pink: #ffd6e5; --yellow: #ffeaa6; --mint: #c9f2dd; --sky: #d4e9ff; --lilac: #e6dcff;
+  --true: #1f8a4c; --mis: #c76b00; --false: #c0392b; --unv: #6b7280;
+  --display: "Fredoka", ui-rounded, system-ui, sans-serif; --body: "Nunito", ui-rounded, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #1b1622; --card: #262030; --ink: #f6f0fb; --soft: #b9aec6; --line: #f6f0fb; --pink: #5a2a40; --yellow: #5a4a1c; --mint: #1d4a35; --sky: #1e3550; --lilac: #3a2e5c; }
+}
+:root[data-theme="dark"] { --bg: #1b1622; --card: #262030; --ink: #f6f0fb; --soft: #b9aec6; --line: #f6f0fb; --pink: #5a2a40; --yellow: #5a4a1c; --mint: #1d4a35; --sky: #1e3550; --lilac: #3a2e5c; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: var(--body); overflow: hidden; }
+button { font: inherit; color: inherit; }
+.deck { position: fixed; inset: 0; }
+.slide { position: absolute; inset: 0; display: none; padding: clamp(18px, 4vw, 56px); padding-bottom: 76px; overflow-y: auto; }
+.slide.on { display: flex; flex-direction: column; animation: pop 0.35s ease-out; }
+@keyframes pop { from { opacity: 0; transform: translateY(12px) scale(0.99); } to { opacity: 1; transform: none; } }
+h1, h2, h3 { font-family: var(--display); margin: 0; line-height: 1.08; }
+h1 { font-size: clamp(2.2rem, 7vw, 5rem); }
+h2 { font-size: clamp(1.7rem, 4.6vw, 3.2rem); margin-bottom: 0.4em; }
+h3 { font-size: clamp(1.1rem, 2.4vw, 1.6rem); }
+p, li { font-size: clamp(1rem, 2vw, 1.35rem); line-height: 1.45; }
+.center { margin: auto; text-align: center; max-width: 1000px; }
+.kicker { font-family: var(--display); font-size: clamp(0.9rem, 1.8vw, 1.2rem); letter-spacing: 0.08em; text-transform: uppercase; color: var(--soft); }
+.big-emoji { font-size: clamp(3rem, 10vw, 7rem); line-height: 1; }
+.card { background: var(--card); border: 3px solid var(--line); border-radius: 22px; padding: 18px 22px; box-shadow: 5px 5px 0 var(--line); }
+.bg-pink { background: var(--pink); } .bg-yellow { background: var(--yellow); } .bg-mint { background: var(--mint); } .bg-sky { background: var(--sky); } .bg-lilac { background: var(--lilac); }
+.btn { display: inline-flex; align-items: center; gap: 8px; border: 3px solid var(--line); background: var(--card); border-radius: 999px; padding: 10px 20px; font-family: var(--display); font-size: clamp(1rem, 2vw, 1.3rem); cursor: pointer; box-shadow: 3px 3px 0 var(--line); text-decoration: none; color: var(--ink); }
+.btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--line); }
+.btn.main { background: var(--yellow); }
+.row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+@media (max-width: 760px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+/* picture game */
+.game { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr); gap: 22px; flex: 1; min-height: 0; }
+@media (max-width: 860px) { .game { grid-template-columns: 1fr; } }
+.photo { position: relative; border: 3px solid var(--line); border-radius: 22px; overflow: hidden; background: #000; min-height: 260px; display: grid; place-items: center; box-shadow: 5px 5px 0 var(--line); }
+.photo img { width: 100%; height: 100%; max-height: calc(100vh - 190px); object-fit: contain; display: block; }
+.stamp { position: absolute; top: 18px; left: 18px; padding: 6px 18px; border: 4px solid currentColor; border-radius: 14px; font-family: var(--display); font-size: clamp(1.4rem, 3.5vw, 2.6rem); transform: rotate(-8deg); background: rgba(255, 255, 255, 0.92); display: none; }
+.stamp.ai { color: #c0392b; } .stamp.real { color: #1f8a4c; }
+.revealed .stamp { display: block; animation: stamp 0.4s ease-out; }
+@keyframes stamp { from { transform: rotate(-8deg) scale(2.2); opacity: 0; } to { transform: rotate(-8deg) scale(1); opacity: 1; } }
+.vote { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.vote button { border: 3px solid var(--line); border-radius: 18px; padding: 12px; cursor: pointer; background: var(--card); box-shadow: 3px 3px 0 var(--line); }
+.vote button b { display: block; font-family: var(--display); font-size: clamp(1.1rem, 2.4vw, 1.6rem); }
+.vote button span { font-size: 1.6rem; font-family: var(--display); }
+.answer { display: none; }
+.revealed .answer { display: block; animation: pop 0.35s ease-out; }
+.credit { font-size: 0.78rem !important; color: var(--soft); margin-top: 6px; }
+.dots { display: flex; gap: 6px; flex-wrap: wrap; }
+.dots i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line); display: inline-block; }
+.dots i.ok { background: var(--true); } .dots i.no { background: var(--false); }
+/* myths */
+.myth-text { font-family: var(--display); font-size: clamp(1.6rem, 4.5vw, 3.2rem); line-height: 1.15; }
+.pill { display: inline-block; padding: 4px 14px; border-radius: 999px; color: #fff; font-family: var(--display); font-size: clamp(1rem, 2vw, 1.4rem); }
+.v-true { background: var(--true); } .v-misleading { background: var(--mis); } .v-false { background: var(--false); } .v-unverified { background: var(--unv); }
+.judges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+@media (max-width: 760px) { .judges { grid-template-columns: 1fr; } }
+.judge { border: 3px solid var(--line); border-radius: 18px; padding: 12px 14px; background: var(--card); }
+.judge .who { font-family: var(--display); font-size: 1.05rem; }
+.judge .model { color: var(--soft); font-size: 0.85rem; }
+.judge p { font-size: 0.98rem; margin: 6px 0 0; }
+.live-status { color: var(--soft); font-size: 1rem; min-height: 1.4em; }
+.small { font-size: 0.95rem !important; color: var(--soft); }
+.flow { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; }
+.flow .card { flex: 1 1 150px; padding: 14px; text-align: center; }
+.flow .card b { display: block; font-family: var(--display); font-size: 1.2rem; }
+.flow .arrow { align-self: center; font-size: 1.6rem; }
+/* chrome */
+.bar { position: fixed; left: 0; right: 0; bottom: 0; height: 60px; display: flex; align-items: center; gap: 10px; padding: 0 16px; background: color-mix(in srgb, var(--bg) 90%, transparent); border-top: 2px solid var(--line); z-index: 10; }
+.bar .progress { flex: 1; height: 10px; border: 2px solid var(--line); border-radius: 999px; overflow: hidden; }
+.bar .progress div { height: 100%; background: var(--yellow); width: 0; transition: width 0.3s; }
+.bar button { border: 2px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+.count { font-family: var(--display); min-width: 64px; text-align: center; }
+table { border-collapse: collapse; width: 100%; }
+td, th { border-bottom: 2px dashed color-mix(in srgb, var(--line) 30%, transparent); padding: 6px 8px; text-align: left; font-size: 0.95rem; vertical-align: top; }
+</style>
+</head>
+<body>
+<main class="deck" id="deck">
+
+<!-- 1. Title -->
+<section class="slide bg-pink">
+  <div class="center">
+    <div class="big-emoji">🐧🔍</div>
+    <h1>Can you spot the fake?</h1>
+    <p style="font-size:clamp(1.2rem,2.6vw,1.8rem)">A game, some myths, and three AI judges.<br>Presented with <b>TrueFalse</b>.</p>
+    <p class="small">Press → or tap the right side to go on</p>
+  </div>
+</section>
+
+<!-- 2. Hook -->
+<section class="slide bg-sky">
+  <div class="center">
+    <p class="kicker">Family group chat · 7:42 am</p>
+    <div class="card" style="text-align:left;max-width:640px;margin:18px auto;font-size:1.3rem">
+      <p style="margin:0"><b>Aunty 💐:</b> Forwarded many times ⏩<br>Doctors are SHOCKED 😱 hot lemon water cures cancer. Share with everyone before they delete this!!! 🍋🍋</p>
+    </div>
+    <h2>What do you do?</h2>
+    <p>Ignore it? Argue? Search it yourself, in a language the search engine handles badly?<br>Most people just… forward it.</p>
+  </div>
+</section>
+
+<!-- 3. Game intro -->
+<section class="slide bg-yellow">
+  <div class="center">
+    <div class="big-emoji">🤖 or 📷</div>
+    <h1>Game 1: AI or real?</h1>
+    <p>10 pictures. Some were made by AI, some are real photos.<br>On each one, shout or raise your hand: <b>AI</b> or <b>Real</b>. Tap the buttons to count the room's votes, then reveal.</p>
+    <p class="small">Warning: some real things look fake. Nature is weird.</p>
+  </div>
+</section>
+
+<div id="rounds"></div>
+
+<!-- Score -->
+<section class="slide bg-mint" id="score-slide">
+  <div class="center">
+    <h2>How did the room do?</h2>
+    <div id="score" class="card" style="display:inline-block;min-width:min(560px,90vw)"></div>
+    <p style="margin-top:18px">The lesson: <b>your eyes are not a fake detector.</b> AI pictures look like real photos, and real photos of strange things look like AI.</p>
+  </div>
+</section>
+
+<!-- What our AI detector said -->
+<section class="slide bg-lilac">
+  <h2>We also asked our AI detector</h2>
+  <p>We uploaded the original files to TrueFalse's <b>AI or real?</b> tab. These are its real answers:</p>
+  <div class="grid3">
+    <div class="card"><h3>🏔️ Adobe Firefly picture</h3><p><span class="pill v-false">Very likely AI</span></p><p>The file carries Adobe's signed <b>Content Credentials</b>, and its file info says an AI tool made it. Strong evidence.</p></div>
+    <div class="card"><h3>🌕 ChatGPT picture</h3><p><span class="pill v-unverified">No sign of AI</span></p><p>It slipped through! Copies shared online often lose their labels. <b>"No sign" never means "real".</b></p></div>
+    <div class="card"><h3>🌈 Danxia mountains (real)</h3><p><span class="pill v-unverified">No sign of AI</span></p><p>Correct: no AI labels or AI tags in the file.</p></div>
+  </div>
+  <p style="margin-top:16px">So TrueFalse only says "AI" when it has proof: a signed label, an AI tag in the file, or two different detectors agreeing. An AI model's "looks fake to me" counts only as a hint.</p>
+</section>
+
+<!-- Myth intro -->
+<section class="slide bg-pink">
+  <div class="center">
+    <div class="big-emoji">🧠💡</div>
+    <h1>Game 2: Sounds SO true…</h1>
+    <p>Myths everyone has heard. For each one, vote <b>True</b> or <b>False</b>.<br>Then we hand it to TrueFalse's <b>three AI judges</b> and watch them argue.</p>
+  </div>
+</section>
+
+<div id="myths"></div>
+
+<!-- Mixed reactions explained -->
+<section class="slide bg-yellow">
+  <h2>When the judges disagree</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Why three judges?</h3>
+      <p>One AI can be confidently wrong. So three AI models from different companies each read the <b>same sources</b> and vote, each with a job:</p>
+      <ul><li>⚖️ <b>Balanced</b>: does the evidence support it?</li><li>🔍 <b>Skeptic</b>: is the evidence really about this claim?</li><li>🧭 <b>Context</b>: true, but misleading?</li></ul>
+    </div>
+    <div class="card">
+      <h3>Then code counts the votes</h3>
+      <ul>
+        <li>Every vote must <b>cite a source</b>, or it doesn't count</li>
+        <li>At least <b>2 judges must agree</b></li>
+        <li>One says True and another says False → <span class="pill v-unverified">Unverified</span> and a person reviews it</li>
+        <li>"Wrong, but how wrong?" → the milder verdict, <span class="pill v-misleading">Misleading</span></li>
+      </ul>
+      <p><b>TrueFalse would rather say "I'm not sure" than guess.</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- Chatbot vs TrueFalse: live activity -->
+<section class="slide bg-lilac">
+  <h2>Why not just ask a chatbot?</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>🗣️ Live: ask it 3 times</h3>
+      <p>Someone open Claude, ChatGPT or Gemini and ask, in three new chats:</p>
+      <p class="card bg-yellow" style="box-shadow:none"><b>“Was honey found in ancient Egyptian tombs still edible?”</b></p>
+      <p>Then compare: same answer every time? Sure of itself? Which <b>sources</b> did it show you?</p>
+    </div>
+    <div class="card">
+      <h3>👩‍⚖️ What TrueFalse does differently</h3>
+      <ul>
+        <li>Searches first, then judges <b>only from what it found</b></li>
+        <li>Three judges from different companies, the same evidence</li>
+        <li>Code, not AI, counts the votes</li>
+        <li>Shows every source, so you can disagree with it, like the honey one!</li>
+        <li>Says <span class="pill v-unverified">Unverified</span> when it can't back an answer</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- How it works -->
+<section class="slide bg-sky">
+  <h2>How it works, in 20 seconds</h2>
+  <div class="flow">
+    <div class="card"><b>📥 Forward</b>Text, screenshot, voice note, video or link, in any language</div><div class="arrow">→</div>
+    <div class="card"><b>✂️ Claims</b>AI pulls out what can be checked</div><div class="arrow">→</div>
+    <div class="card"><b>🔎 Research</b>Fact-checkers, WHO, PubMed, Wikipedia, news</div><div class="arrow">→</div>
+    <div class="card"><b>👩‍⚖️ 3 judges</b>Vote using only those sources</div><div class="arrow">→</div>
+    <div class="card"><b>💬 Reply</b>In your language, with sources and a kind message to send back</div>
+  </div>
+  <p style="margin-top:18px">See it in 3D: <a href="../how-it-works-3d.html" id="link3d">how-it-works-3d.html</a> · Full explainer: <a href="../how-it-works.html" id="link2d">how-it-works.html</a></p>
+</section>
+
+<!-- Real world -->
+<section class="slide bg-mint">
+  <h2>Where people actually use it</h2>
+  <div class="grid3">
+    <div class="card"><h3>💬 Inside the chat</h3><p>Forward the message to TrueFalse on WhatsApp, Telegram, Instagram or Messenger. The answer comes back in the same chat.</p></div>
+    <div class="card"><h3>📤 Share button</h3><p>On a phone: Share → TrueFalse, from WhatsApp, TikTok, YouTube or X.</p></div>
+    <div class="card"><h3>🎙️ Voice notes</h3><p>Grandparents send rumors as voice notes in Hindi, Spanish or Swahili. TrueFalse listens and answers in the same language.</p></div>
+    <div class="card"><h3>🧩 Browser</h3><p>Right-click any text, link or image in Chrome → "Check with TrueFalse".</p></div>
+    <div class="card"><h3>🤖 AI or real?</h3><p>Check a suspicious photo before it goes viral.</p></div>
+    <div class="card"><h3>💜 For you</h3><p>Swipe through myth busters from WHO, CDC and NHS, matched to what you check.</p></div>
+  </div>
+</section>
+
+<!-- Try it -->
+<section class="slide bg-pink">
+  <div class="center">
+    <h1>Your turn 📱</h1>
+    <p>Scan, then "Add to Home Screen". Try the lemon-water message, or a picture from today's game.</p>
+    <img src="../qr.svg" alt="QR code for TrueFalse" style="width:min(260px,50vw);background:#fff;border:3px solid var(--line);border-radius:18px;padding:10px">
+    <p><b>arushish5-cyber.github.io/truefalse</b></p>
+    <p class="small">If no source backs an answer, TrueFalse says "Unverified" instead of guessing.</p>
+  </div>
+</section>
+
+<!-- Credits -->
+<section class="slide">
+  <h2>Picture credits</h2>
+  <p class="small">All from Wikimedia Commons. AI pictures are public domain; photos are used under the licences shown.</p>
+  <table id="credits"></table>
+</section>
+
+</main>
+
+<nav class="bar" aria-label="Slide controls">
+  <button type="button" id="prev" aria-label="Previous slide">←</button>
+  <span class="count" id="count"></span>
+  <button type="button" id="next" aria-label="Next slide">→</button>
+  <div class="progress"><div id="progress"></div></div>
+  <button type="button" id="full" aria-label="Full screen">⛶</button>
+  <button type="button" id="theme" aria-label="Light or dark">🌓</button>
+</nav>
+
+<script>
+// ---- Game 1: pictures (answers and credits from Wikimedia Commons) --------------------------
+const ROUNDS = [
+  { img: "round01.jpg", answer: "ai", title: "Mountain ridge in the sun", what: "Made by Adobe Firefly.", tell: "Too perfect: a cinematic sun star, snow lines that look combed, every ridge in perfect light.", credit: "Adobe Firefly Image 3, prompted by Jiří Vedral · Public domain" },
+  { img: "round02.jpg", answer: "real", title: "A painted tree?", what: "Real! Rainbow eucalyptus bark, Maui. The bark peels in strips and changes colour as it ages.", tell: "Nature does this on its own.", credit: "Forest & Kim Starr · CC BY 3.0 US" },
+  { img: "round03.jpg", answer: "ai", title: "Valley with a cabin", what: "Made by Google Imagen 4.", tell: "Look bottom-right: a tiny “ai” badge and a made-up signature. The cliffs are famous rock faces mashed together.", credit: "VulcanSphere (Imagen 4.0) · Public domain" },
+  { img: "round04.jpg", answer: "real", title: "Striped mountains", what: "Real! Zhangye Danxia “rainbow mountains”, China: layers of coloured sandstone.", tell: "Looks edited, but it's 24 million years of rock.", credit: "Wikimedia Commons · CC0" },
+  { img: "round05.jpg", answer: "ai", title: "Village between cliffs", what: "Made by Google Gemini.", tell: "A faint sparkle watermark bottom-right. Zoom in: the sheep and cows are blobs, and every building is postcard-tidy.", credit: "Kusuma Bintari (Gemini) · Public domain" },
+  { img: "round06.jpg", answer: "real", title: "A tiny blue dragon", what: "Real! The blue dragon sea slug (Glaucus atlanticus), about 3 cm long.", tell: "It floats upside down on the ocean and stores jellyfish stings.", credit: "Taro Taylor · CC BY 2.0" },
+  { img: "round07.jpg", answer: "ai", title: "Moonlit forest", what: "Made by ChatGPT.", tell: "Painting style, a moon far too big and bright, and glowing dots everywhere.", credit: "ChatGPT · Public domain" },
+  { img: "round08.jpg", answer: "real", title: "See-through frog", what: "Real! A glass frog: its belly skin is see-through, so you can see its organs.", tell: "Lives in Central and South American rainforests.", credit: "Geoff Gallice · CC BY 2.0" },
+  { img: "round09.jpg", answer: "ai", title: "River and mountain house", what: "Made by Stable Diffusion 3.5.", tell: "The house is two building styles fused together, and the trees look airbrushed.", credit: "VulcanSphere (SD3.5) · Public domain" },
+  { img: "round10.jpg", answer: "real", title: "Bubble clouds", what: "Real! Mammatus clouds over Tulsa, 1973. They hang under storm clouds.", tell: "Photo from NOAA, long before AI pictures existed.", credit: "NOAA · Public domain" },
+];
+
+// ---- Game 2: myths. "recorded" is what the real TrueFalse checker answered. ---------------------
+const MYTHS = /*MYTHS*/[
+ {
+  "myth": "Humans only use 10% of their brains.",
+  "note": "Warm-up. Brain scans show we use almost all of it, just not all at once.",
+  "recorded_on": "December 2026",
+  "recorded": {
+   "verdict": "false",
+   "verdict_label": "False",
+   "explanation": "Scientists and doctors have shown that this idea is not true. We actually use almost all of our brains every day.",
+   "needs_human_review": false,
+   "sources": [
+    {
+     "publisher": "Wikipedia",
+     "title": "Ten-percent-of-the-brain myth",
+     "url": "https://en.wikipedia.org/wiki/Ten-percent-of-the-brain_myth"
+    },
+    {
+     "publisher": "Wikipedia",
+     "title": "List of common misconceptions about science, technology, and mathematics",
+     "url": "https://en.wikipedia.org/wiki/List_of_common_misconceptions_about_science,_technology,_and_mathematics"
+    }
+   ],
+   "claim_results": [
+    {
+     "claim": "Humans only use 10% of their brains.",
+     "verdict": "false"
+    }
+   ]
+  }
+ },
+ {
+  "myth": "Eating carrots helps you see in the dark.",
+  "note": "Not False but Misleading: carrots do help your eyes, but the night-vision story was wartime propaganda to hide radar.",
+  "recorded_on": "December 2026",
+  "recorded": {
+   "verdict": "misleading",
+   "verdict_label": "Misleading",
+   "explanation": "Carrots are good for your eyes, but they do not give you superpower night vision. This idea was just a trick used during the war.",
+   "needs_human_review": false,
+   "sources": [
+    {
+     "publisher": "Wikipedia",
+     "title": "Carrot",
+     "url": "https://en.wikipedia.org/wiki/Carrot"
+    },
+    {
+     "publisher": "Wikipedia",
+     "title": "List of common misconceptions about science, technology, and mathematics",
+     "url": "https://en.wikipedia.org/wiki/List_of_common_misconceptions_about_science,_technology,_and_mathematics"
+    }
+   ],
+   "claim_results": [
+    {
+     "claim": "Eating carrots helps you see in the dark.",
+     "verdict": "misleading"
+    }
+   ]
+  }
+ },
+ {
+  "myth": "Bananas are radioactive.",
+  "note": "Sounds fake, is TRUE. A tiny, harmless amount, from natural potassium-40.",
+  "recorded_on": "December 2026",
+  "recorded": {
+   "verdict": "true",
+   "verdict_label": "True",
+   "explanation": "Bananas have natural potassium that has a tiny bit of radiation. It is completely safe to eat them.",
+   "needs_human_review": false,
+   "sources": [
+    {
+     "publisher": "Wikipedia",
+     "title": "Potassium-40",
+     "url": "https://en.wikipedia.org/wiki/Potassium-40"
+    },
+    {
+     "publisher": "Wikipedia",
+     "title": "Banana equivalent dose",
+     "url": "https://en.wikipedia.org/wiki/Banana_equivalent_dose"
+    }
+   ],
+   "claim_results": [
+    {
+     "claim": "Bananas are radioactive.",
+     "verdict": "true"
+    }
+   ]
+  }
+ },
+ {
+  "myth": "The Great Wall of China is visible from space with the naked eye.",
+  "note": "Misleading: it's long, but too narrow to see from orbit without help.",
+  "recorded_on": "December 2026",
+  "recorded": {
+   "verdict": "misleading",
+   "verdict_label": "Misleading",
+   "explanation": "The Great Wall is generally too narrow to be seen from space with the naked eye. Astronauts say it can only be spotted under very specific conditions.",
+   "needs_human_review": false,
+   "sources": [
+    {
+     "publisher": "Wikipedia",
+     "title": "Artificial structures visible from space",
+     "url": "https://en.wikipedia.org/wiki/Artificial_structures_visible_from_space"
+    },
+    {
+     "publisher": "Wikipedia",
+     "title": "Great Wall of China",
+     "url": "https://en.wikipedia.org/wiki/Great_Wall_of_China"
+    }
+   ],
+   "claim_results": [
+    {
+     "claim": "The Great Wall of China is visible from space with the naked eye.",
+     "verdict": "misleading"
+    }
+   ]
+  }
+ },
+ {
+  "myth": "Taking vitamin C stops you from catching colds.",
+  "note": "Unverified: the search didn't find a source it trusted on this exact claim, so it refused to guess. An honest \"I'm not sure\" beats a confident mistake.",
+  "recorded_on": "December 2026",
+  "recorded": {
+   "verdict": "unverified",
+   "verdict_label": "Unverified",
+   "explanation": "We could not find a trustworthy source that checks this claim. Because of that, we cannot say if it is true or false.",
+   "needs_human_review": false,
+   "sources": [],
+   "claim_results": [
+    {
+     "claim": "Taking vitamin C stops you from catching colds.",
+     "verdict": "unverified"
+    }
+   ]
+  }
+ },
+ {
+  "myth": "Honey found in ancient Egyptian tombs was still edible.",
+  "note": "Plot twist: most people say True. TrueFalse said False, but from ONE Wikipedia page. Ask the room: is one source enough? This is why TrueFalse shows its sources.",
+  "recorded_on": "December 2026",
+  "recorded": {
+   "verdict": "false",
+   "verdict_label": "False",
+   "explanation": "Even though honey lasts a very long time, scientists say the stories about finding edible honey in old Egyptian tombs are not true. What was found was not honey that you could eat.",
+   "needs_human_review": false,
+   "sources": [
+    {
+     "publisher": "Wikipedia",
+     "title": "Honey",
+     "url": "https://en.wikipedia.org/wiki/Honey"
+    }
+   ],
+   "claim_results": [
+    {
+     "claim": "Honey found in ancient Egyptian tombs was still edible.",
+     "verdict": "false"
+    }
+   ]
+  }
+ },
+ {
+  "myth": "Goldfish only have a three-second memory.",
+  "note": "Backed by real lab studies: goldfish learn mazes and remember for months.",
+  "recorded_on": "December 2026",
+  "recorded": {
+   "verdict": "false",
+   "verdict_label": "False",
+   "explanation": "Goldfish can actually remember things for much longer than three seconds. Science shows they are very good at learning and remembering.",
+   "needs_human_review": false,
+   "sources": [
+    {
+     "publisher": "Brain research bulletin",
+     "title": "Lateral and medial telencephalic pallium lesions impair spatial memory in goldfi",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/39492553/"
+    },
+    {
+     "publisher": "Brain, behavior and evolution",
+     "title": "Dynamics of Goldfish Subregional Hippocampal Pallium Activity throughout Spatial",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/28988234/"
+    },
+    {
+     "publisher": "Annals of neurosciences",
+     "title": "Alterations in MicroRNA-132/212 Expression Impairs Fear Memory in Goldfish Caras",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/30140120/"
+    }
+   ],
+   "claim_results": [
+    {
+     "claim": "Goldfish only have a three-second memory.",
+     "verdict": "false"
+    }
+   ]
+  }
+ },
+ {
+  "myth": "Sugar makes children hyperactive.",
+  "note": "Every parent believes this one! Controlled studies found no difference in behaviour.",
+  "recorded_on": "December 2026",
+  "recorded": {
+   "verdict": "false",
+   "verdict_label": "False",
+   "explanation": "Research shows that eating sugar does not cause children to become hyperactive. Studies have found no difference in behavior between children who eat sugar and those who do not.",
+   "needs_human_review": false,
+   "sources": [
+    {
+     "publisher": "Pediatrics",
+     "title": "Effects of sugar on aggressive and inattentive behavior in children with attenti",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/1945637/"
+    },
+    {
+     "publisher": "Wikipedia",
+     "title": "Hyperactivity",
+     "url": "https://en.wikipedia.org/wiki/Hyperactivity"
+    },
+    {
+     "publisher": "Wikipedia",
+     "title": "List of common misconceptions about science, technology, and mathematics",
+     "url": "https://en.wikipedia.org/wiki/List_of_common_misconceptions_about_science,_technology,_and_mathematics"
+    }
+   ],
+   "claim_results": [
+    {
+     "claim": "Sugar makes children hyperactive.",
+     "verdict": "false"
+    }
+   ]
+  }
+ }
+]/*END*/;
+
+const API = new URLSearchParams(location.search).get("api") ||
+  (location.port === "3200" ? "/backend" : "https://truefalse.onrender.com");
+
+// ---- Build slides ----------------------------------------------------------------------------
+const roundsHost = document.getElementById("rounds");
+const results = ROUNDS.map(() => null); // did the room get it right?
+ROUNDS.forEach((r, i) => {
+  const s = document.createElement("section");
+  s.className = "slide";
+  s.innerHTML = `
+    <p class="kicker">Picture ${i + 1} of ${ROUNDS.length}</p>
+    <div class="game">
+      <div class="photo"><img src="img/${r.img}" alt="Round ${i + 1}: ${r.title}" loading="lazy"><div class="stamp ${r.answer}">${r.answer === "ai" ? "🤖 AI" : "📷 REAL"}</div></div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <h2 style="margin:0">${r.title}</h2>
+        <div class="vote">
+          <button type="button" data-v="ai"><b>🤖 AI</b><span>0</span></button>
+          <button type="button" data-v="real"><b>📷 Real</b><span>0</span></button>
+        </div>
+        <button type="button" class="btn main reveal">Reveal ✨</button>
+        <div class="answer card">
+          <p style="margin:0"><b>${r.what}</b></p>
+          <p style="margin:8px 0 0">${r.tell}</p>
+          <p class="credit">${r.credit}</p>
+        </div>
+      </div>
+    </div>`;
+  const counts = { ai: 0, real: 0 };
+  s.querySelectorAll(".vote button").forEach((b) => b.addEventListener("click", () => {
+    counts[b.dataset.v]++; b.querySelector("span").textContent = counts[b.dataset.v];
+  }));
+  s.querySelector(".reveal").addEventListener("click", () => {
+    s.classList.add("revealed");
+    const total = counts.ai + counts.real;
+    results[i] = total ? counts[r.answer] / total : null;
+    renderScore();
+  });
+  roundsHost.parentNode.insertBefore(s, roundsHost);
+});
+roundsHost.remove();
+
+function renderScore() {
+  const played = results.filter((x) => x !== null);
+  const avg = played.length ? Math.round((played.reduce((a, b) => a + b, 0) / played.length) * 100) : null;
+  document.getElementById("score").innerHTML =
+    `<div class="dots" style="justify-content:center">${results.map((x) => `<i class="${x === null ? "" : x >= 0.5 ? "ok" : "no"}" title="${x === null ? "not voted" : Math.round(x * 100) + "% right"}"></i>`).join("")}</div>` +
+    (avg === null
+      ? `<p>Count votes on the picture slides to see the room's score here.</p>`
+      : `<p style="font-size:2rem;margin:10px 0 0"><b>${avg}%</b> of votes were right</p><p class="small">Green dot: most of the room got it. Red: the picture fooled you.</p>`);
+}
+renderScore();
+
+const VERDICT = { true: "True", misleading: "Misleading", false: "False", unverified: "Unverified" };
+const LENS = { balanced: "⚖️ Balanced judge", skeptic: "🔍 Skeptical judge", context: "🧭 Context judge" };
+const escapeHtml = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const modelName = (m) => { const [p, n] = String(m).split(/:(.*)/); return n ? `${n} (${({ google: "Google", openai: "OpenAI", anthropic: "Anthropic" })[p] || p})` : m; };
+
+function verdictHtml(r, label) {
+  const claim = (r.claim_results || [])[0] || {};
+  const ballots = claim.ballots || [];
+  const judges = ballots.length
+    ? `<div class="judges">${ballots.map((b) => `<div class="judge"><div class="who">${LENS[String(b.judge).replace(/\d+$/, "")] || escapeHtml(b.judge)}: ${b.verdict ? `<span class="pill v-${b.verdict}">${VERDICT[b.verdict]}</span>` : "no answer"}</div><div class="model">${escapeHtml(modelName(b.model))}</div><p>${escapeHtml(b.reason)}</p></div>`).join("")}</div>` +
+      (claim.how_decided ? `<p style="margin-top:10px"><b>→ ${escapeHtml(claim.how_decided)}</b></p>` : "")
+    : "";
+  const sources = (r.sources || []).slice(0, 3).map((s) => `<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener">${escapeHtml(s.publisher || s.title)}</a>`).join(" · ");
+  return `<p class="small" style="margin:0">${label}</p>
+    <p style="margin:6px 0"><span class="pill v-${r.verdict}">${escapeHtml(r.verdict_label || VERDICT[r.verdict])}</span>
+    ${r.needs_human_review ? `<span class="small">👥 judges disagreed → flagged for a person</span>` : ""}</p>
+    <p style="margin:6px 0">${escapeHtml(r.explanation)}</p>
+    ${sources ? `<p class="small">Sources: ${sources}</p>` : ""}${judges}`;
+}
+
+const mythHost = document.getElementById("myths");
+MYTHS.forEach((m, i) => {
+  const s = document.createElement("section");
+  s.className = "slide";
+  s.innerHTML = `
+    <p class="kicker">Myth ${i + 1} of ${MYTHS.length} · True or false?</p>
+    <div class="card bg-yellow"><div class="myth-text">“${escapeHtml(m.myth)}”</div></div>
+    <div class="row" style="margin:14px 0">
+      <button type="button" class="btn" data-v="t">🙋 True <b>0</b></button>
+      <button type="button" class="btn" data-v="f">🙅 False <b>0</b></button>
+      <button type="button" class="btn main show">👩‍⚖️ What did the judges say?</button>
+      <button type="button" class="btn live">⚡ Check it live</button>
+    </div>
+    <div class="live-status"></div>
+    <div class="out card" style="display:none"></div>`;
+  const out = s.querySelector(".out"), status = s.querySelector(".live-status");
+  s.querySelectorAll("[data-v]").forEach((b) => b.addEventListener("click", () => { const n = b.querySelector("b"); n.textContent = Number(n.textContent) + 1; }));
+  s.querySelector(".show").addEventListener("click", () => {
+    if (!m.recorded) { status.textContent = "No saved answer for this one: press Check it live."; return; }
+    out.style.display = "block";
+    out.innerHTML = verdictHtml(m.recorded, `What TrueFalse answered when we ran it (${m.recorded_on}):`) +
+      (m.note ? `<p style="margin-top:10px;padding-top:10px;border-top:2px dashed currentColor">💡 ${escapeHtml(m.note)}</p>` : "");
+  });
+  s.querySelector(".live").addEventListener("click", () => liveCheck(m.myth, out, status));
+  mythHost.parentNode.insertBefore(s, mythHost);
+});
+mythHost.remove();
+
+function clientId() {
+  try { let id = localStorage.getItem("truefalse.clientId"); if (!id) { id = crypto.randomUUID().replace(/-/g, ""); localStorage.setItem("truefalse.clientId", id); } return id; }
+  catch (e) { return "slides" + Math.random().toString(16).slice(2, 14); }
+}
+
+async function liveCheck(text, out, status) {
+  status.textContent = "Sending to the judges… (the free server may need a minute to wake up)";
+  try {
+    const form = new FormData(); form.set("text", text);
+    const res = await fetch(`${API}/api/check`, { method: "POST", body: form, headers: { "X-Client-Id": clientId() } });
+    if (!res.ok) throw new Error(`the checker said ${res.status}`);
+    const { id } = await res.json();
+    for (let t = 0; t < 90; t++) {
+      await new Promise((r) => setTimeout(r, 3000));
+      const job = await (await fetch(`${API}/api/check/${id}`, { cache: "no-store" })).json();
+      status.textContent = job.messages?.length ? `Working: ${job.messages[job.messages.length - 1]}` : "Researching and judging…";
+      if (job.status === "done" && job.result) { status.textContent = ""; out.style.display = "block"; out.innerHTML = verdictHtml(job.result, "Live answer, just now:"); return; }
+      if (job.status === "failed") throw new Error("the check failed");
+    }
+    throw new Error("it took too long");
+  } catch (e) {
+    status.textContent = `Couldn't check live (${e.message}). Use “What did the judges say?” for the saved answer.`;
+  }
+}
+
+// Credits table
+fetch("img/credits.json").then((r) => r.json()).then((rows) => {
+  document.getElementById("credits").innerHTML = "<tr><th>#</th><th>Picture</th><th>By</th><th>Licence</th></tr>" +
+    rows.map((c) => `<tr><td>${c.round}</td><td><a href="${escapeHtml(c.page)}" target="_blank" rel="noopener">${escapeHtml(c.title)}</a></td><td>${escapeHtml(c.artist)}</td><td>${escapeHtml(c.license)}</td></tr>`).join("");
+}).catch(() => {
+  document.getElementById("credits").innerHTML = ROUNDS.map((r, i) => `<tr><td>${i + 1}</td><td>${r.title}</td><td>${r.credit}</td></tr>`).join("");
+});
+
+// Explainer links work both from the app (/slides/) and from the repo (web/public/slides/).
+if (location.protocol === "file:") {
+  document.getElementById("link3d").href = "../../../docs/how-it-works-3d.html";
+  document.getElementById("link2d").href = "../../../docs/how-it-works.html";
+} else {
+  document.getElementById("link3d").href = "https://github.com/arushiSH5-cyber/truefalse/blob/main/docs/how-it-works-3d.html";
+  document.getElementById("link2d").href = "https://github.com/arushiSH5-cyber/truefalse/blob/main/docs/how-it-works.html";
+}
+
+// ---- Navigation --------------------------------------------------------------------------------
+const slides = [...document.querySelectorAll(".slide")];
+let at = 0;
+try { at = Math.min(Number(sessionStorage.getItem("slide") || 0), slides.length - 1); } catch (e) {}
+function go(n) {
+  at = Math.max(0, Math.min(slides.length - 1, n));
+  slides.forEach((s, i) => s.classList.toggle("on", i === at));
+  document.getElementById("count").textContent = `${at + 1} / ${slides.length}`;
+  document.getElementById("progress").style.width = `${((at + 1) / slides.length) * 100}%`;
+  try { sessionStorage.setItem("slide", at); } catch (e) {}
+}
+document.getElementById("next").onclick = () => go(at + 1);
+document.getElementById("prev").onclick = () => go(at - 1);
+addEventListener("keydown", (e) => {
+  if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); go(at + 1); }
+  if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); go(at - 1); }
+  if (e.key === "f") document.documentElement.requestFullscreen?.();
+});
+document.getElementById("full").onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+document.getElementById("theme").onclick = () => {
+  const root = document.documentElement;
+  const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  root.dataset.theme = dark ? "light" : "dark";
+};
+// Tap the right or left edge of a slide to move (phones, clickers that send clicks).
+document.getElementById("deck").addEventListener("click", (e) => {
+  if (e.target.closest("button, a, input, .vote, .card, .photo")) return;
+  go(at + (e.clientX > innerWidth / 2 ? 1 : -1));
+});
+go(at);
+</script>
+</body>
+</html>

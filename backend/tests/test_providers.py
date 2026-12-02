@@ -186,6 +186,7 @@ def test_panel_skips_missing_keys_and_falls_back_to_single_model() -> None:
 
 
 def test_without_claude_the_panel_mixes_the_providers_that_have_keys() -> None:
+    pytest.importorskip("openai")  # the OpenAI judge needs the `openai` extra
     from app.core.gemini import GeminiMainLLM
     from app.core.providers import OpenAILLM
 
