@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Doodle from "@/components/Doodle";
-import { cardUrl, getJob, sendFeedback, translateTexts, type AISignal, type JobRecord, type PublicResult } from "@/lib/api";
+import { cardUrl, getJob, sendFeedback, translateTexts, type JobRecord, type PublicResult } from "@/lib/api";
 import { copyText, isWebUrl } from "@/lib/browser";
 import { DEMO } from "@/lib/demo";
 import { saveCheck, savedCheck } from "@/lib/history";
@@ -10,11 +10,6 @@ import { labelsFor, useLabels, type Labels } from "@/lib/i18n";
 import { LANGS } from "@/lib/lang";
 import { VERDICTS } from "@/lib/verdicts";
 
-const STRENGTH: Record<AISignal["strength"], string> = {
-  strong: "strong",
-  moderate: "medium",
-  weak: "weak hint",
-};
 const POLL_MS = 2000;
 const GIVE_UP_MS = 6 * 60 * 1000;
 
@@ -291,25 +286,6 @@ function Receipt({ id, result: r, t }: { id: string; result: PublicResult; t: La
           <p className="small">{t.noSource}</p>
         )}
       </section>
-
-      {r.ai_signals.length > 0 && (
-        <details className="receipt-part small">
-          <summary className="receipt-label cursor-pointer">{t.aiChecks}</summary>
-          <ul>
-            {r.ai_signals.map((sig, i) => (
-              <li key={`${sig.detector}-${i}`} className="wrap-any py-1">
-                {sig.detail || `${sig.detector}: ${sig.finding}`} ({STRENGTH[sig.strength]}){" "}
-                {sig.source_url && isWebUrl(sig.source_url) && (
-                  <a href={sig.source_url} target="_blank" rel="noopener noreferrer" className="underline">
-                    link
-                  </a>
-                )}
-              </li>
-            ))}
-          </ul>
-          <p className="soft">{t.weakNote}</p>
-        </details>
-      )}
 
       {r.correction && <SendBack result={r} t={t} />}
       <Extras id={id} result={r} t={t} />

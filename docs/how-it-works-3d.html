@@ -88,7 +88,7 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); 
       body: "<p>In the user's language: the verdict, a two-line reason, up to 3 sources (links added by code, never by the AI), how the judges voted, and a kind message to forward back to the group.</p>",
       code: ["backend/app/respond/compose.py", "prompts/compose.v2.md", "web/components/ResultView.tsx"] },
     { title: "Back to you", color: 0x4ade80, kind: "outputs",
-      body: "<p>The answer goes back to the same place: the web app, the chat, or the extension. Plus two more tabs: <b>AI or real?</b> (stand-alone AI-content detector) and <b>For you</b> (myth-buster reels from real fact-checkers).</p>",
+      body: "<p>The answer goes back to the same place: the web app, the chat, or the extension. Plus two more tabs: <b>Quiz</b> (a quick true-or-false game) and <b>For you</b> (myth-buster reels from real fact-checkers).</p>",
       code: ["web/components/AICheck.tsx", "web/components/ForYou.tsx"] },
   ];
 
@@ -185,7 +185,7 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); 
       spinners.push({ obj: orbit, speed: 0.35 });
     }
     if (L.kind === "inputs" || L.kind === "outputs") {
-      const items = L.kind === "inputs" ? ["Text", "Photo", "Voice", "Video", "Link", "Chat apps"] : ["Web app", "WhatsApp", "Telegram", "Extension", "AI or real?", "For you"];
+      const items = L.kind === "inputs" ? ["Text", "Photo", "Voice", "Video", "Link", "Chat apps"] : ["Web app", "WhatsApp", "Telegram", "Extension", "Quiz", "For you"];
       items.forEach((s, k) => {
         const a = (k / items.length) * Math.PI * 2;
         const cube = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5), new THREE.MeshStandardMaterial({ color: L.color, emissive: L.color, emissiveIntensity: 0.25 }));

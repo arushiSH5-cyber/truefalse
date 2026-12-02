@@ -178,35 +178,6 @@ export async function getForYou(recent: string[], language: string): Promise<For
   return (await res.json()) as ForYouResult;
 }
 
-export interface AICheckResult {
-  media: "image" | "video" | "audio" | "text";
-  overall: AIOverall;
-  headline: string;
-  warnings: string[];
-  signals: AISignal[];
-  look: { opinion: "likely_ai" | "likely_real" | "unsure"; cues: string[]; explanation: string } | null;
-  sources: { title: string; url: string; publisher: string | null; published: string | null }[];
-  checks_run: string[];
-}
-
-/** "Was this made or changed with AI?" for one photo, video or voice note. Answers directly. */
-export async function aiCheck(file: File): Promise<AICheckResult> {
-  const form = new FormData();
-  form.set("file", file);
-  const res = await fetch(`${API_URL}/api/ai-check`, {
-    method: "POST",
-    body: form,
-    headers: { "X-Client-Id": clientId() },
-  });
-  if (!res.ok) {
-    const detail = await res.json().catch(() => ({}));
-    const err = new Error(typeof detail.detail === "string" ? detail.detail : `Error ${res.status}`);
-    (err as Error & { status?: number }).status = res.status;
-    throw err;
-  }
-  return (await res.json()) as AICheckResult;
-}
-
 export function cardUrl(id: string): string {
   return `${API_URL}/api/check/${encodeURIComponent(id)}/card.png`;
 }

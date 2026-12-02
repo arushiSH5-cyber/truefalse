@@ -89,11 +89,11 @@ add as testers can message the bot.
    answer is Unverified. Each answer shows **how the AI judges voted**.
 4. Drops anything the sources don't back, then answers in your language
 
-The app also has an **AI or real?** tab (was this photo, video or voice made with AI?) and
+The app also has a **Quiz** tab (a quick true-or-false game with built-in questions) and
 **For you** (myth-buster reels from real fact-checkers).
 
-**Presentation:** [web/public/slides/](web/public/slides/index.html) is a game-style deck ("AI or
-real?" picture rounds, myths checked live by the judges). It is served with the app at `/slides/`
+**Presentation:** [web/public/slides/](web/public/slides/index.html) is a game-style deck (myths checked
+live by the judges). It is served with the app at `/slides/`
 (locally `http://localhost:3200/slides/` after `./run.sh`, and on the GitHub Pages site).
 
 Explainers: [docs/how-it-works.html](docs/how-it-works.html) (with a judge-vote simulator and a

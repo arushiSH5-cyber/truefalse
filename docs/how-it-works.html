@@ -225,7 +225,7 @@ Evidence:
   <h2>4 · Where everything happens in the code</h2>
   <div class="tablewrap"><table>
     <tr><th>Step</th><th>File</th><th>What to look at</th></tr>
-    <tr><td>Web API</td><td><code>backend/app/api/web.py</code></td><td><code>/api/check</code>, <code>/api/ai-check</code>, <code>/api/for-you</code></td></tr>
+    <tr><td>Web API</td><td><code>backend/app/api/web.py</code></td><td><code>/api/check</code>, <code>/api/for-you</code></td></tr>
     <tr><td>Whole pipeline</td><td><code>backend/app/pipeline.py</code></td><td><code>_run()</code>: every step in order</td></tr>
     <tr><td>Choosing the judges</td><td><code>backend/app/core/container.py</code></td><td><code>build_panel()</code>, <code>auto_judge_specs()</code></td></tr>
     <tr><td>Judge prompts</td><td><code>backend/app/prompts/judge*.md</code></td><td>The three lenses and the task format</td></tr>
@@ -234,7 +234,7 @@ Evidence:
     <tr><td>Each judge's ballot</td><td><code>backend/app/core/models.py</code> → <code>Ballot</code></td><td>Model, lens, vote, reason, citations</td></tr>
     <tr><td>Shown in the app</td><td><code>web/components/ResultView.tsx</code> → <code>Judges</code></td><td>"How the AI judges voted"</td></tr>
     <tr><td>AI providers</td><td><code>app/core/gemini.py</code>, <code>app/core/providers.py</code>, <code>app/core/llm.py</code></td><td>Gemini (REST), OpenAI, Claude, all with validated JSON output</td></tr>
-    <tr><td>AI-content detector</td><td><code>backend/app/ai_detect/</code>, <code>web/components/AICheck.tsx</code></td><td>C2PA, metadata, classifiers, reverse image, vision hint</td></tr>
+    <tr><td>Quiz</td><td><code>web/components/Quiz.tsx</code>, <code>web/lib/quiz.ts</code></td><td>Built-in true-or-false game, no AI calls</td></tr>
     <tr><td>Evaluation</td><td><code>backend/eval/run.py</code></td><td>Judge panel vs. single LLM vs. fact-check lookup</td></tr>
   </table></div>
 </section>
@@ -244,7 +244,7 @@ Evidence:
   <div class="grid">
     <div class="card"><h3>✅ True or False check</h3><p>Text, screenshots, photos, voice notes, videos and links, in any language. Verdict, two-line reason, sources and a message to forward back.</p></div>
     <div class="card"><h3>👩‍⚖️ Visible judge panel</h3><p>See each AI judge's vote and reason, and how the final answer was decided. Disagreement → Unverified + human review.</p></div>
-    <div class="card"><h3>🤖 AI or real?</h3><p>A separate tab: upload a photo, video or voice note. It checks signed AI labels (C2PA), AI tags in the file, earlier copies online, optional detectors, and an AI vision model's opinion, which counts only as a hint.</p></div>
+    <div class="card"><h3>🎮 Quiz</h3><p>A quick true-or-false game with built-in general-knowledge questions. Each answer has a short reason and a source. No typing and no AI calls.</p></div>
     <div class="card"><h3>💜 For you</h3><p>Swipeable myth-buster reels: common myths from WHO, NCI, CDC and NHS, plus recent fact-checks matched to what you checked. Recommendations come from real fact-checkers, never written by the AI.</p></div>
     <div class="card"><h3>💬 Chat apps</h3><p>WhatsApp, Telegram, Instagram DMs, Messenger, the share button on phones, and a Chrome extension (right-click → check).</p></div>
     <div class="card"><h3>📊 Evaluation</h3><p>Compares the full system with one LLM alone and with fact-check lookup alone, on X-Fact, MultiClaim and your own forwards. Reports accuracy, macro-F1 and false-alarm rate.</p></div>
@@ -275,7 +275,7 @@ Evidence:
     <li><strong>Live demo (90 s).</strong> Paste the Spanish lemon-water message. Show the verdict, the two-line reason, the sources, and the "Forward this" message.</li>
     <li><strong>Open the judge panel (60 s).</strong> "Three AI models from different companies read the same evidence. Each has a role: balanced, skeptical, context. Code counts the votes. Two must agree, and every vote must cite a source." Show the one-line "how it was decided".</li>
     <li><strong>Show the safety net (30 s).</strong> Use the simulator in section 3: one judge says True and two say False, so the answer is Unverified and goes to human review. "We never guess."</li>
-    <li><strong>AI or real? (30 s).</strong> Upload an AI-generated image. Explain that signed labels and file tags are strong evidence, while the vision model's opinion is only a hint.</li>
+    <li><strong>Quiz (30 s).</strong> Play two questions from the Quiz tab with the room.</li>
     <li><strong>For you (20 s).</strong> Swipe the myth-buster reels.</li>
     <li><strong>Evidence it works (30 s).</strong> The eval compares the panel with a single LLM and with fact-check lookup. Show accuracy and false-alarm rate once you've run it.</li>
   </ol>
