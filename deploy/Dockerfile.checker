@@ -9,8 +9,8 @@ USER user
 ENV HOME=/home/user UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy APP_ENV=prod LOG_LEVEL=INFO
 WORKDIR /home/user/backend
 COPY --chown=user backend/pyproject.toml backend/uv.lock ./
-RUN uv sync --python 3.12 --frozen --no-dev --extra media --no-install-project
+RUN uv sync --python 3.12 --frozen --no-dev --extra media --extra openai --extra ai_detect --no-install-project
 COPY --chown=user backend/ ./
-RUN uv sync --python 3.12 --frozen --no-dev --extra media
+RUN uv sync --python 3.12 --frozen --no-dev --extra media --extra openai --extra ai_detect
 EXPOSE 8000
 CMD [".venv/bin/python", "-m", "app.local", "--host", "0.0.0.0", "--port", "8000"]

@@ -4,6 +4,7 @@ import json
 from types import SimpleNamespace
 from typing import Any
 
+import httpx
 import pytest
 from pydantic import ValidationError
 
@@ -158,7 +159,7 @@ async def test_gemini_empty_text_is_refusal() -> None:
 
 def test_default_panel_is_three_claude_models_without_haiku_fallbacks() -> None:
     main = AnthropicLLM("k", "claude-opus-5-5")
-    panel = build_panel(Settings(anthropic_api_key="k"), main)
+    panel = build_panel(Settings(anthropic_api_key="k"), main, httpx.AsyncClient(), "a:main")
     assert [s.model for s in panel] == [
         "anthropic:claude-opus-5-5",
         "anthropic:claude-sonnet-5-5",
@@ -178,9 +179,43 @@ def test_panel_skips_missing_keys_and_falls_back_to_single_model() -> None:
         anthropic_api_key="k",
         judge_models="anthropic:claude-opus-5-5,openai:o-1,google:g-1",
     )
-    panel = build_panel(settings, main)  # no OpenAI/Gemini keys -> only one usable judge
+    # no OpenAI/Gemini keys -> only one usable judge
+    panel = build_panel(settings, main, httpx.AsyncClient(), "anthropic:claude-opus-5-5")
     assert [s.prompt for s in panel] == [s.prompt for s in PANEL]
     assert all(s.llm is main for s in panel)
+
+
+def test_without_claude_the_panel_mixes_the_providers_that_have_keys() -> None:
+    from app.core.gemini import GeminiMainLLM
+    from app.core.providers import OpenAILLM
+
+    settings = Settings(
+        _env_file=None,  # type: ignore[call-arg]
+        gemini_api_key="g" * 39,
+        openai_api_key="sk-" + "x" * 40,
+        gemini_models="gemini-a,gemini-b",
+        openai_model="gpt-x",
+    )  # JUDGE_MODELS still lists Claude models, which have no key here
+    main = GeminiMainLLM(httpx.AsyncClient(), "g" * 39, ["gemini-a", "gemini-b"])
+    panel = build_panel(settings, main, httpx.AsyncClient(), "google:gemini-a")
+    assert [s.model for s in panel] == ["openai:gpt-x", "google:gemini-a", "google:gemini-b"]
+    assert [s.name for s in panel] == ["balanced", "skeptic", "context"]
+    assert isinstance(panel[0].llm, OpenAILLM) and isinstance(panel[1].llm, GeminiMainLLM)
+    assert panel[2].llm is not None and panel[2].llm.model == "gemini-b"  # its own model first
+
+
+def test_gemini_only_uses_different_gemini_models_and_ignores_placeholder_keys() -> None:
+    from app.core.gemini import GeminiMainLLM
+
+    settings = Settings(
+        _env_file=None,  # type: ignore[call-arg]
+        gemini_api_key="g" * 39,
+        openai_api_key="x",  # placeholder, not a key
+        gemini_models="gemini-a,gemini-b,gemini-c",
+    )
+    main = GeminiMainLLM(httpx.AsyncClient(), "g" * 39, ["gemini-a"])
+    panel = build_panel(settings, main, httpx.AsyncClient(), "google:gemini-a")
+    assert [s.model for s in panel] == ["google:gemini-a", "google:gemini-b", "google:gemini-c"]
 
 
 def test_panel_for_more_judges_than_lenses_has_unique_names() -> None:

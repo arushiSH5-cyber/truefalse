@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field
 from redis.asyncio import Redis
 
 from app.ai_detect.signals import AISignal
-from app.core.models import CheckReport, Part, ReplyTarget, Verdict
+from app.core.models import Ballot, CheckReport, ClaimDecision, Part, ReplyTarget, Verdict
 from app.respond.compose import MAX_SOURCES
 
 RESULT_TTL_S = 24 * 3600
@@ -32,6 +32,31 @@ class PublicSource(BaseModel):
 class PublicClaim(BaseModel):
     claim: str  # original language
     verdict: str
+    ballots: list[Ballot] = Field(default_factory=list)  # how each AI judge voted
+    how_decided: str = ""  # one English sentence: how the votes became the verdict
+
+
+def how_decided(decision: ClaimDecision | None) -> str:
+    if decision is None or not decision.ballots:
+        return "No trustworthy source was found, so the judges had nothing to check against."
+    answered = [b for b in decision.ballots if b.verdict is not None]
+    final = decision.judgement.verdict
+    if decision.review_reason == "too_few_judges":
+        return "Too few judges could answer, so the result is Unverified."
+    if decision.judges_disagree:
+        return (
+            "The judges disagreed, so the answer is Unverified and it is flagged for a person "
+            "to review."
+        )
+    if final is Verdict.UNVERIFIED:
+        return (
+            f"{len(answered)} judges answered, but the sources were not strong enough for a "
+            "clear verdict, so it is Unverified."
+        )
+    agree = sum(1 for b in answered if b.verdict is final)
+    if final is Verdict.MISLEADING and agree < 2:
+        return "The judges agreed it is wrong but not how wrong, so it is called Misleading."
+    return f"{agree} of {len(decision.ballots)} judges said {final.value}, citing the sources."
 
 
 class PublicResult(BaseModel):
@@ -80,6 +105,7 @@ def public_result(report: CheckReport) -> PublicResult:
     label = first_line.split(" ", 1)[1] if " " in first_line else report.overall.value
     label = reply.verdict_label if reply else label
     verdicts = {j.claim_index: j.verdict.value for j in report.judgements}
+    by_claim = {d.judgement.claim_index: d for d in report.decisions}
     return PublicResult(
         verdict=report.overall.value,
         verdict_label=label,
@@ -100,7 +126,12 @@ def public_result(report: CheckReport) -> PublicResult:
         ],
         claims=[c.original for c in report.claims],
         claim_results=[
-            PublicClaim(claim=c.original, verdict=verdicts.get(i, Verdict.UNVERIFIED.value))
+            PublicClaim(
+                claim=c.original,
+                verdict=verdicts.get(i, Verdict.UNVERIFIED.value),
+                ballots=by_claim[i].ballots if i in by_claim else [],
+                how_decided=how_decided(by_claim.get(i)),
+            )
             for i, c in enumerate(report.claims)
         ],
         needs_human_review=report.needs_human_review,

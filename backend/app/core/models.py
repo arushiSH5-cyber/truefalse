@@ -137,6 +137,18 @@ class JudgePanelOutput(BaseModel):
     judgements: list[ClaimJudgement]
 
 
+class Ballot(BaseModel):
+    """One judge's vote on one claim, as the judge gave it (for transparency in the app)."""
+
+    judge: str  # its lens: balanced | skeptic | context
+    model: str  # "provider:model"
+    verdict: Verdict | None  # None: this judge didn't answer (error, timeout, refusal)
+    confidence: Confidence | None = None
+    reason: str = ""  # the judge's own explanation, in English
+    cited_evidence_ids: list[str] = Field(default_factory=list)
+    overruled: bool = False  # the core rule turned it into Unverified (no valid source cited)
+
+
 class ClaimDecision(BaseModel):
     """Final decision for one claim, with the panel's votes kept for transparency/eval."""
 
@@ -153,6 +165,7 @@ class ClaimDecision(BaseModel):
     grounded_ratio: float = 1.0  # share of explanation sentences kept by the grounding check
     features: dict[str, float] | None = None  # calibration inputs (eval refits the calibrator)
     calibrated_verdict: Verdict | None = None  # the panel majority `probability` is about
+    ballots: list[Ballot] = Field(default_factory=list)  # every judge, including failed ones
 
 
 class GroundedSentence(BaseModel):
