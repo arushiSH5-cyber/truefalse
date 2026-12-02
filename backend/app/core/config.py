@@ -23,12 +23,15 @@ class Settings(BaseSettings):
     # Short, latency-sensitive jobs (translating status messages)
     fast_model: str = "claude-haiku-5-5"
     # Judge panel: comma-separated provider:model, one judge each (2-3 recommended).
-    # Providers: anthropic, openai, google. A judge whose key is missing is skipped; with
-    # fewer than 2 usable judges the panel falls back to ANTHROPIC_MODEL with three prompts.
+    # Providers: anthropic, openai, google. A judge whose key is missing is skipped. With fewer
+    # than 2 usable judges, the panel is built from the keys that are set (Claude, GPT and the
+    # GEMINI_MODELS), and only as a last resort is one model asked three times.
     judge_models: str = (
         "anthropic:claude-opus-5-5,anthropic:claude-sonnet-5-5,anthropic:claude-haiku-5-5"
     )
     openai_api_key: SecretStr | None = None
+    # OpenAI judge used when JUDGE_MODELS can't be met but OPENAI_API_KEY is set
+    openai_model: str = "gpt-5-mini"
     # Send reasoning_effort to OpenAI (needs a reasoning model); turn off for other models
     openai_reasoning_effort: bool = True
     gemini_api_key: SecretStr | None = None

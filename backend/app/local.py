@@ -22,7 +22,7 @@ from pydantic import BaseModel
 
 from app.api import health, telegram, web
 from app.core.config import Settings, get_settings
-from app.core.container import build_deps, build_platforms, build_translator
+from app.core.container import build_deps, build_platforms, build_translator, judge_labels
 from app.core.jobs import RESULT_TTL_S, UPLOAD_TTL_S, InMemoryJobStore, JobRecord
 from app.core.logging import get_logger
 from app.core.models import Claim, Platform, ReplyTarget
@@ -180,6 +180,46 @@ class Status(BaseModel):
     ready: bool
     engine: str | None
     searches: list[str]  # names only, never key values
+    judges: list[str] = []  # "provider:model" of each AI judge
+    key_problem: str | None = None  # e.g. the provider rejected the key
+
+
+KEY_CHECK_TTL_S = 300
+_key_checks: dict[str, tuple[float, str | None]] = {}
+
+
+async def key_problem(http: httpx.AsyncClient, settings: Settings) -> str | None:
+    """Ask the main AI provider whether the key works (a free model listing), cached."""
+    import hashlib
+
+    engine = engine_name(settings)
+    if engine is None:
+        return None
+    key = settings.anthropic_api_key if engine == "anthropic" else settings.gemini_api_key
+    value = key.get_secret_value().strip() if key else ""
+    cache_key = hashlib.sha256(f"{engine}:{value}".encode()).hexdigest()
+    cached = _key_checks.get(cache_key)
+    if cached and time.time() - cached[0] < KEY_CHECK_TTL_S:
+        return cached[1]
+    if engine == "anthropic":
+        url = "https://api.anthropic.com/v1/models?limit=1"
+        headers = {"x-api-key": value, "anthropic-version": "2023-06-01"}
+    else:
+        url = "https://generativelanguage.googleapis.com/v1beta/models?pageSize=1"
+        headers = {"x-goog-api-key": value}
+    try:
+        resp = await http.get(url, headers=headers, timeout=10, follow_redirects=False)
+    except httpx.HTTPError:
+        return None  # offline or slow: don't block checks over a status probe
+    name = "Anthropic" if engine == "anthropic" else "Gemini"
+    problem = (
+        f"The {name} key was rejected ({resp.status_code}). Get a new key, copy it, then run: "
+        "python3 scripts/set_key.py"
+        if resp.status_code in (400, 401, 403)
+        else None
+    )
+    _key_checks[cache_key] = (time.time(), problem)
+    return problem
 
 
 class DailyLimit:
@@ -253,7 +293,14 @@ def create_local_app(queue: Any = None) -> FastAPI:
         ):
             searches.append("Google Fact Check")
         engine = engine_name(settings)
-        return Status(ready=engine is not None, engine=engine, searches=searches)
+        problem = await key_problem(http, settings)
+        return Status(
+            ready=engine is not None and problem is None,
+            engine=engine,
+            searches=searches,
+            judges=judge_labels(settings) if engine else [],
+            key_problem=problem,
+        )
 
     base_lifespan = app.router.lifespan_context
 

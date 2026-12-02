@@ -16,6 +16,7 @@ from app.core import prompts
 from app.core.llm import Effort, StructuredLLM
 from app.core.logging import get_logger
 from app.core.models import (
+    Ballot,
     Claim,
     ClaimDecision,
     ClaimJudgement,
@@ -321,12 +322,26 @@ async def judge(
     for i in range(len(claims)):
         votes: list[ClaimJudgement] = []
         voters: list[str] = []
+        ballots: list[Ballot] = []
         for spec, out in zip(panel, outputs, strict=True):
-            if out is None:
+            mine = next((j for j in out if j.claim_index == i), None) if out else None
+            if mine is None:
+                ballots.append(Ballot(judge=spec.name, model=spec.model, verdict=None))
                 continue
-            mine = next((j for j in out if j.claim_index == i), None)
-            if mine is not None:
-                votes.append(enforce_core_rule(mine, by_id))
-                voters.append(spec.model)
-        decisions.append(decide(i, votes, by_id, calibrator, voters))
+            checked = enforce_core_rule(mine, by_id)
+            votes.append(checked)
+            voters.append(spec.model)
+            ballots.append(
+                Ballot(
+                    judge=spec.name,
+                    model=spec.model,
+                    verdict=checked.verdict,
+                    confidence=checked.confidence,
+                    reason=mine.explanation,
+                    cited_evidence_ids=checked.cited_evidence_ids,
+                    overruled=checked.verdict is not mine.verdict,
+                )
+            )
+        decision = decide(i, votes, by_id, calibrator, voters)
+        decisions.append(decision.model_copy(update={"ballots": ballots}))
     return decisions

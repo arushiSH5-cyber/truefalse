@@ -76,7 +76,7 @@ if changed:
 PY
 
 echo "Getting ready..."
-(cd backend && uv sync --quiet --python 3.12 --frozen --extra media)
+(cd backend && uv sync --quiet --python 3.12 --frozen --extra media --extra openai --extra ai_detect)
 (
   cd web
   [ -d node_modules ] || npm ci

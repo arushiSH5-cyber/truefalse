@@ -84,48 +84,104 @@ def build_sources(settings: Settings, http: httpx.AsyncClient) -> list[Source]:
     return sources
 
 
+def _gemini_models(settings: Settings) -> list[str]:
+    return [m.strip() for m in settings.gemini_models.split(",") if m.strip()]
+
+
 def _judge_llm(
-    settings: Settings, main: AnthropicLLM, provider: str, model: str
+    settings: Settings,
+    main: StructuredLLM,
+    http: httpx.AsyncClient,
+    provider: str,
+    model: str,
 ) -> StructuredLLM | None:
     """One judge's client, or None (logged) if its key or SDK extra is missing."""
     if provider == "anthropic":
-        return main if model == main.model else main.with_model(model)
-    key_name, extra, module = {
-        "openai": ("OPENAI_API_KEY", "openai", "openai"),
-        "google": ("GEMINI_API_KEY", "gemini", "google.genai"),
-    }[provider]
-    key = _secret(getattr(settings, key_name.lower()))
-    if not key:
-        log.warning("judge_skipped", model=f"{provider}:{model}", reason=f"{key_name} not set")
+        if isinstance(main, AnthropicLLM):
+            return main if model == main.model else main.with_model(model)
+        if key := _secret(settings.anthropic_api_key):
+            return AnthropicLLM(key, model, max_retries=settings.http_max_retries)
+        log.warning("judge_skipped", model=f"anthropic:{model}", reason="ANTHROPIC_API_KEY not set")
         return None
-    if not importlib.util.find_spec(module.split(".")[0]):
-        log.warning("judge_skipped", model=f"{provider}:{model}", reason=f"needs --extra {extra}")
+    if provider == "google":
+        if not (key := _secret(settings.gemini_api_key)):
+            log.warning("judge_skipped", model=f"google:{model}", reason="GEMINI_API_KEY not set")
+            return None
+        # Plain REST (no SDK). The other Gemini models are backups when this one is busy.
+        backups = [m for m in _gemini_models(settings) if m != model]
+        return GeminiMainLLM(http, key, [model, *backups])
+    if not (key := _secret(settings.openai_api_key)) or len(key) < 20:
+        log.warning("judge_skipped", model=f"openai:{model}", reason="OPENAI_API_KEY not set")
         return None
-    from app.core.providers import GeminiLLM, OpenAILLM
+    if not importlib.util.find_spec("openai"):
+        log.warning("judge_skipped", model=f"openai:{model}", reason="needs --extra openai")
+        return None
+    from app.core.providers import OpenAILLM
 
-    if provider == "openai":
-        return OpenAILLM(
-            key,
-            model,
-            max_retries=settings.http_max_retries,
-            send_reasoning_effort=settings.openai_reasoning_effort,
-        )
-    return GeminiLLM(key, model)
+    return OpenAILLM(
+        key,
+        model,
+        max_retries=settings.http_max_retries,
+        send_reasoning_effort=settings.openai_reasoning_effort,
+    )
 
 
-def build_panel(settings: Settings, main: AnthropicLLM) -> tuple[JudgeSpec, ...]:
+def auto_judge_specs(settings: Settings) -> list[tuple[str, str]]:
+    """Judges from whatever keys are set: one per provider first (different companies'
+    models make different mistakes), then more Gemini models to make three."""
+    specs: list[tuple[str, str]] = []
+    if _secret(settings.anthropic_api_key):
+        specs.append(("anthropic", settings.anthropic_model))
+    openai_key = _secret(settings.openai_api_key)
+    if openai_key and len(openai_key) >= 20:
+        specs.append(("openai", settings.openai_model))
+    if _secret(settings.gemini_api_key):
+        specs += [("google", m) for m in _gemini_models(settings)]
+    return list(dict.fromkeys(specs))[:3]
+
+
+def judge_labels(settings: Settings) -> list[str]:
+    """Which models will judge, from the keys alone (for status pages; builds no clients)."""
     from app.core.providers import parse_model_specs
 
-    judges: list[tuple[str, StructuredLLM]] = []
-    for provider, model in parse_model_specs(settings.judge_models):
-        llm = _judge_llm(settings, main, provider, model)
-        if llm is not None:
-            judges.append((f"{provider}:{model}", llm))
+    def has_key(provider: str) -> bool:
+        key = _secret(getattr(settings, PROVIDER_KEYS[provider]))
+        return bool(key) and (provider != "openai" or len(key or "") >= 20)
+
+    chosen = [s for s in parse_model_specs(settings.judge_models) if has_key(s[0])]
+    if len(chosen) < MIN_VALID_JUDGES:
+        chosen = auto_judge_specs(settings)
+    return [f"{p}:{m}" for p, m in chosen]
+
+
+PROVIDER_KEYS = {
+    "anthropic": "anthropic_api_key",
+    "openai": "openai_api_key",
+    "google": "gemini_api_key",
+}
+
+
+def build_panel(
+    settings: Settings, main: StructuredLLM, http: httpx.AsyncClient, main_label: str
+) -> tuple[JudgeSpec, ...]:
+    """JUDGE_MODELS if enough of them have keys; otherwise judges from the keys that are set;
+    as a last resort the main model three times, each with its own lens."""
+    from app.core.providers import parse_model_specs
+
+    def usable(specs: list[tuple[str, str]]) -> list[tuple[str, StructuredLLM]]:
+        out = []
+        for provider, model in specs:
+            llm = _judge_llm(settings, main, http, provider, model)
+            if llm is not None:
+                out.append((f"{provider}:{model}", llm))
+        return out
+
+    judges = usable(parse_model_specs(settings.judge_models))
     if len(judges) < MIN_VALID_JUDGES:
-        log.warning("judge_panel_single_model", model=main.model)
-        return tuple(
-            JudgeSpec(s.name, s.prompt, s.effort, main, f"anthropic:{main.model}") for s in PANEL
-        )
+        judges = usable(auto_judge_specs(settings))
+    if len(judges) < MIN_VALID_JUDGES:
+        log.warning("judge_panel_single_model", model=main_label)
+        return tuple(JudgeSpec(s.name, s.prompt, s.effort, main, main_label) for s in PANEL)
     log.info("judge_panel", judges=[label for label, _ in judges])
     return panel_for(judges)
 
@@ -264,24 +320,20 @@ def build_deps(
     fetchers: dict[Platform, MediaFetcher] | None = None,
 ) -> Deps:
     llm: LLMClient
-    panel: tuple[JudgeSpec, ...]
     if api_key := _secret(settings.anthropic_api_key):
-        claude = AnthropicLLM(
+        llm = AnthropicLLM(
             api_key,
             settings.anthropic_model,
             max_retries=settings.http_max_retries,
             use_fallbacks=settings.llm_use_fallbacks,
         )
-        llm, panel = claude, build_panel(settings, claude)
+        label = f"anthropic:{settings.anthropic_model}"
     elif gemini_key := _secret(settings.gemini_api_key):
-        models = [m.strip() for m in settings.gemini_models.split(",") if m.strip()]
-        gemini = GeminiMainLLM(http, gemini_key, models)
-        llm = gemini
-        panel = tuple(
-            JudgeSpec(s.name, s.prompt, s.effort, gemini, f"google:{gemini.model}") for s in PANEL
-        )
+        gemini = GeminiMainLLM(http, gemini_key, _gemini_models(settings))
+        llm, label = gemini, f"google:{gemini.model}"
     else:
         raise ConfigError("ANTHROPIC_API_KEY or GEMINI_API_KEY is not set")
+    panel = build_panel(settings, llm, http, label)
     return Deps(
         llm=llm,
         sources=build_sources(settings, http),
