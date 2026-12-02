@@ -241,6 +241,8 @@ function Receipt({ id, result: r, t }: { id: string; result: PublicResult; t: La
         </section>
       )}
 
+      <Judges result={r} t={t} />
+
       {(r.needs_human_review || r.warnings.length > 0) && (
         <ul className="receipt-part small">
           {r.needs_human_review && (
@@ -323,6 +325,55 @@ function Receipt({ id, result: r, t }: { id: string; result: PublicResult; t: La
         <rect width="100%" height="14" fill="url(#torn-edge)" />
       </svg>
     </article>
+  );
+}
+
+const PROVIDER: Record<string, string> = { google: "Google", openai: "OpenAI", anthropic: "Anthropic" };
+
+function modelName(label: string): string {
+  const [provider, model] = label.includes(":") ? label.split(/:(.*)/) : ["", label];
+  return PROVIDER[provider] ? `${model} (${PROVIDER[provider]})` : model || label;
+}
+
+/** The LLM-as-judge panel, made visible: each judge's model, role, vote and reason. */
+function Judges({ result: r, t }: { result: PublicResult; t: Labels }) {
+  const claims = (r.claim_results ?? []).filter((c) => c.ballots && c.ballots.length > 0);
+  if (claims.length === 0) return null;
+  const lens: Record<string, string> = { balanced: t.lensBalanced, skeptic: t.lensSkeptic, context: t.lensContext };
+  return (
+    <details className="receipt-part" open>
+      <summary className="receipt-label cursor-pointer">{t.judgesTitle}</summary>
+      <p className="small soft">{t.judgesNote}</p>
+      {claims.map((c, ci) => (
+        <div key={ci} className="pt-3">
+          {claims.length > 1 && (
+            <p className="small wrap-any" dir="auto">
+              “{c.claim}”
+            </p>
+          )}
+          <ul>
+            {c.ballots!.map((b, i) => {
+              const item = b.verdict ? VERDICTS[b.verdict] : null;
+              return (
+                <li key={i} className="line-item">
+                  <Doodle name={item ? item.badge : "note"} size={34} />
+                  <div className="min-w-0">
+                    <strong className="block">
+                      {lens[b.judge.replace(/\d+$/, "")] ?? b.judge}: {item ? t[item.label] : t.judgeNoAnswer}
+                      {b.confidence && <span className="tag ml-2">{b.confidence}</span>}
+                    </strong>
+                    <span className="small soft block wrap-any">{modelName(b.model)}</span>
+                    {b.reason && <span className="small block wrap-any">{b.reason}</span>}
+                    {b.overruled && <span className="small soft block">{t.judgeOverruled}</span>}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          {c.how_decided && <p className="small pt-1"><strong>→ {c.how_decided}</strong></p>}
+        </div>
+      ))}
+    </details>
   );
 }
 

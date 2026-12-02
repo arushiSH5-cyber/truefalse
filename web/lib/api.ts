@@ -23,9 +23,22 @@ export interface AISignal {
   source_url: string | null;
 }
 
+/** One AI judge's vote on one claim. */
+export interface Ballot {
+  judge: string; // balanced | skeptic | context
+  model: string; // "provider:model", e.g. "google:gemini-3.5-flash-lite"
+  verdict: Verdict | null; // null: this judge did not answer
+  confidence: "high" | "medium" | "low" | null;
+  reason: string; // the judge's own explanation, in English
+  cited_evidence_ids: string[];
+  overruled: boolean; // the "no source, no verdict" rule turned it into Unverified
+}
+
 export interface PublicClaim {
   claim: string;
   verdict: Verdict;
+  ballots?: Ballot[];
+  how_decided?: string;
 }
 
 export interface PublicResult {
@@ -109,12 +122,16 @@ export async function getJob(id: string): Promise<JobRecord | null> {
 }
 
 /** Local mode reports whether it has an AI key. Other deployments don't have this route. */
-export async function getStatus(): Promise<"ok" | "no-key" | "down"> {
+export type ServerState = "ok" | "no-key" | "bad-key" | "down";
+
+export async function getStatus(): Promise<ServerState> {
   try {
     const res = await fetch(`${API_URL}/api/status`, { cache: "no-store" });
     if (res.status === 404) return "ok";
     if (!res.ok) return "down";
-    return (await res.json()).ready ? "ok" : "no-key";
+    const status = await res.json();
+    if (status.ready) return "ok";
+    return status.key_problem ? "bad-key" : "no-key";
   } catch {
     return "down";
   }
@@ -159,6 +176,33 @@ export async function getForYou(recent: string[], language: string): Promise<For
   });
   if (!res.ok) throw new Error(String(res.status));
   return (await res.json()) as ForYouResult;
+}
+
+export interface AICheckResult {
+  media: "image" | "video" | "audio" | "text";
+  overall: AIOverall;
+  headline: string;
+  warnings: string[];
+  signals: AISignal[];
+  look: { opinion: "likely_ai" | "likely_real" | "unsure"; cues: string[]; explanation: string } | null;
+  sources: { title: string; url: string; publisher: string | null; published: string | null }[];
+  checks_run: string[];
+}
+
+/** "Was this made or changed with AI?" for one photo, video or voice note. Answers directly. */
+export async function aiCheck(file: File): Promise<AICheckResult> {
+  const form = new FormData();
+  form.set("file", file);
+  const res = await fetch(`${API_URL}/api/ai-check`, {
+    method: "POST",
+    body: form,
+    headers: { "X-Client-Id": clientId() },
+  });
+  if (!res.ok) {
+    const detail = await res.json().catch(() => ({}));
+    throw new Error(typeof detail.detail === "string" ? detail.detail : `Error ${res.status}`);
+  }
+  return (await res.json()) as AICheckResult;
 }
 
 export function cardUrl(id: string): string {
