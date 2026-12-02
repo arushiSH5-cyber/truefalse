@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Can You Spot the Fake?</title>
-<meta name="description" content="TrueFalse presentation: an AI-or-real picture game, myths that sound true checked live by a panel of AI judges, and how it works.">
+<title>Is That Forward True?</title>
+<meta name="description" content="TrueFalse presentation: myths that sound true, checked live by a panel of AI judges, and how it works.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -94,8 +94,8 @@ td, th { border-bottom: 2px dashed color-mix(in srgb, var(--line) 30%, transpare
 <section class="slide bg-pink">
   <div class="center">
     <div class="big-emoji">🐧🔍</div>
-    <h1>Can you spot the fake?</h1>
-    <p style="font-size:clamp(1.2rem,2.6vw,1.8rem)">A game, some myths, and three AI judges.<br>Presented with <b>TrueFalse</b>.</p>
+    <h1>Is that forward true?</h1>
+    <p style="font-size:clamp(1.2rem,2.6vw,1.8rem)">A myth game, a quiz, and three AI judges.<br>Presented with <b>TrueFalse</b>.</p>
     <p class="small">Press → or tap the right side to go on</p>
   </div>
 </section>
@@ -112,44 +112,11 @@ td, th { border-bottom: 2px dashed color-mix(in srgb, var(--line) 30%, transpare
   </div>
 </section>
 
-<!-- 3. Game intro -->
-<section class="slide bg-yellow">
-  <div class="center">
-    <div class="big-emoji">🤖 or 📷</div>
-    <h1>Game 1: AI or real?</h1>
-    <p>10 pictures. Some were made by AI, some are real photos.<br>On each one, shout or raise your hand: <b>AI</b> or <b>Real</b>. Tap the buttons to count the room's votes, then reveal.</p>
-    <p class="small">Warning: some real things look fake. Nature is weird.</p>
-  </div>
-</section>
-
-<div id="rounds"></div>
-
-<!-- Score -->
-<section class="slide bg-mint" id="score-slide">
-  <div class="center">
-    <h2>How did the room do?</h2>
-    <div id="score" class="card" style="display:inline-block;min-width:min(560px,90vw)"></div>
-    <p style="margin-top:18px">The lesson: <b>your eyes are not a fake detector.</b> AI pictures look like real photos, and real photos of strange things look like AI.</p>
-  </div>
-</section>
-
-<!-- What our AI detector said -->
-<section class="slide bg-lilac">
-  <h2>We also asked our AI detector</h2>
-  <p>We uploaded the original files to TrueFalse's <b>AI or real?</b> tab. These are its real answers:</p>
-  <div class="grid3">
-    <div class="card"><h3>🏔️ Adobe Firefly picture</h3><p><span class="pill v-false">Very likely AI</span></p><p>The file carries Adobe's signed <b>Content Credentials</b>, and its file info says an AI tool made it. Strong evidence.</p></div>
-    <div class="card"><h3>🌕 ChatGPT picture</h3><p><span class="pill v-unverified">No sign of AI</span></p><p>It slipped through! Copies shared online often lose their labels. <b>"No sign" never means "real".</b></p></div>
-    <div class="card"><h3>🌈 Danxia mountains (real)</h3><p><span class="pill v-unverified">No sign of AI</span></p><p>Correct: no AI labels or AI tags in the file.</p></div>
-  </div>
-  <p style="margin-top:16px">So TrueFalse only says "AI" when it has proof: a signed label, an AI tag in the file, or two different detectors agreeing. An AI model's "looks fake to me" counts only as a hint.</p>
-</section>
-
 <!-- Myth intro -->
 <section class="slide bg-pink">
   <div class="center">
     <div class="big-emoji">🧠💡</div>
-    <h1>Game 2: Sounds SO true…</h1>
+    <h1>Game: Sounds SO true…</h1>
     <p>Myths everyone has heard. For each one, vote <b>True</b> or <b>False</b>.<br>Then we hand it to TrueFalse's <b>three AI judges</b> and watch them argue.</p>
   </div>
 </section>
@@ -222,7 +189,7 @@ td, th { border-bottom: 2px dashed color-mix(in srgb, var(--line) 30%, transpare
     <div class="card"><h3>📤 Share button</h3><p>On a phone: Share → TrueFalse, from WhatsApp, TikTok, YouTube or X.</p></div>
     <div class="card"><h3>🎙️ Voice notes</h3><p>Grandparents send rumors as voice notes in Hindi, Spanish or Swahili. TrueFalse listens and answers in the same language.</p></div>
     <div class="card"><h3>🧩 Browser</h3><p>Right-click any text, link or image in Chrome → "Check with TrueFalse".</p></div>
-    <div class="card"><h3>🤖 AI or real?</h3><p>Check a suspicious photo before it goes viral.</p></div>
+    <div class="card"><h3>🎮 Quiz</h3><p>A quick true-or-false game with surprising facts. No typing, no AI calls.</p></div>
     <div class="card"><h3>💜 For you</h3><p>Swipe through myth busters from WHO, CDC and NHS, matched to what you check.</p></div>
   </div>
 </section>
@@ -235,7 +202,7 @@ td, th { border-bottom: 2px dashed color-mix(in srgb, var(--line) 30%, transpare
     <div class="card"><h3>💸 Cost vs. free</h3><p>On top paid models we estimate about <b>$0.30 per claim</b>. On Gemini's free tier it costs nothing, but there are daily limits, so the shared demo stops at <b>100 checks a day</b>.</p></div>
     <div class="card"><h3>🐢 Speed</h3><p>A check takes about 30 to 90 seconds. The free server sleeps when idle, and the first check after that took <b>52 seconds</b> just to wake it.</p></div>
     <div class="card"><h3>📚 Evidence gaps</h3><p>No good source means <b>Unverified</b> (vitamin C, bulls). And sometimes there's only one source, like Wikipedia for the honey myth.</p></div>
-    <div class="card"><h3>🤖 AI pictures</h3><p>WhatsApp strips the labels that prove a picture is AI. The ChatGPT picture slipped past us. Invisible watermarks like Google's SynthID can't be checked by the public.</p></div>
+    <div class="card"><h3>🔁 Same evidence, paid 3 times</h3><p>Each of the three judges reads <b>all</b> the evidence. More judges means fewer mistakes, but every extra judge costs tokens and time.</p></div>
     <div class="card"><h3>🔒 Closed platforms</h3><p>Instagram and Facebook posts often hide behind a login, so we only see the public preview, or nothing.</p></div>
   </div>
 </section>
@@ -269,18 +236,11 @@ td, th { border-bottom: 2px dashed color-mix(in srgb, var(--line) 30%, transpare
 <section class="slide bg-pink">
   <div class="center">
     <h1>Your turn 📱</h1>
-    <p>Scan, then "Add to Home Screen". Try the lemon-water message, or a picture from today's game.</p>
+    <p>Scan, then "Add to Home Screen". Try the lemon-water message, or play the Quiz tab.</p>
     <img src="../qr.svg" alt="QR code for TrueFalse" style="width:min(260px,50vw);background:#fff;border:3px solid var(--line);border-radius:18px;padding:10px">
     <p><b>arushish5-cyber.github.io/truefalse</b></p>
     <p class="small">If no source backs an answer, TrueFalse says "Unverified" instead of guessing.</p>
   </div>
-</section>
-
-<!-- Credits -->
-<section class="slide">
-  <h2>Picture credits</h2>
-  <p class="small">All from Wikimedia Commons. AI pictures are public domain; photos are used under the licences shown.</p>
-  <table id="credits"></table>
 </section>
 
 </main>
@@ -295,20 +255,6 @@ td, th { border-bottom: 2px dashed color-mix(in srgb, var(--line) 30%, transpare
 </nav>
 
 <script>
-// ---- Game 1: pictures (answers and credits from Wikimedia Commons) --------------------------
-const ROUNDS = [
-  { img: "round01.jpg", answer: "ai", title: "Mountain ridge in the sun", what: "Made by Adobe Firefly.", tell: "Too perfect: a cinematic sun star, snow lines that look combed, every ridge in perfect light.", credit: "Adobe Firefly Image 3, prompted by Jiří Vedral · Public domain" },
-  { img: "round02.jpg", answer: "real", title: "A painted tree?", what: "Real! Rainbow eucalyptus bark, Maui. The bark peels in strips and changes colour as it ages.", tell: "Nature does this on its own.", credit: "Forest & Kim Starr · CC BY 3.0 US" },
-  { img: "round03.jpg", answer: "ai", title: "Valley with a cabin", what: "Made by Google Imagen 4.", tell: "Look bottom-right: a tiny “ai” badge and a made-up signature. The cliffs are famous rock faces mashed together.", credit: "VulcanSphere (Imagen 4.0) · Public domain" },
-  { img: "round04.jpg", answer: "real", title: "Striped mountains", what: "Real! Zhangye Danxia “rainbow mountains”, China: layers of coloured sandstone.", tell: "Looks edited, but it's 24 million years of rock.", credit: "Wikimedia Commons · CC0" },
-  { img: "round05.jpg", answer: "ai", title: "Village between cliffs", what: "Made by Google Gemini.", tell: "A faint sparkle watermark bottom-right. Zoom in: the sheep and cows are blobs, and every building is postcard-tidy.", credit: "Kusuma Bintari (Gemini) · Public domain" },
-  { img: "round06.jpg", answer: "real", title: "A tiny blue dragon", what: "Real! The blue dragon sea slug (Glaucus atlanticus), about 3 cm long.", tell: "It floats upside down on the ocean and stores jellyfish stings.", credit: "Taro Taylor · CC BY 2.0" },
-  { img: "round07.jpg", answer: "ai", title: "Moonlit forest", what: "Made by ChatGPT.", tell: "Painting style, a moon far too big and bright, and glowing dots everywhere.", credit: "ChatGPT · Public domain" },
-  { img: "round08.jpg", answer: "real", title: "See-through frog", what: "Real! A glass frog: its belly skin is see-through, so you can see its organs.", tell: "Lives in Central and South American rainforests.", credit: "Geoff Gallice · CC BY 2.0" },
-  { img: "round09.jpg", answer: "ai", title: "River and mountain house", what: "Made by Stable Diffusion 3.5.", tell: "The house is two building styles fused together, and the trees look airbrushed.", credit: "VulcanSphere (SD3.5) · Public domain" },
-  { img: "round10.jpg", answer: "real", title: "Bubble clouds", what: "Real! Mammatus clouds over Tulsa, 1973. They hang under storm clouds.", tell: "Photo from NOAA, long before AI pictures existed.", credit: "NOAA · Public domain" },
-];
-
 // ---- Game 2: myths. "recorded" is what the real TrueFalse checker answered. ---------------------
 const MYTHS = /*MYTHS*/[
  {
@@ -542,55 +488,6 @@ const MYTHS = /*MYTHS*/[
 const API = new URLSearchParams(location.search).get("api") ||
   (location.port === "3200" ? "/backend" : "https://truefalse.onrender.com");
 
-// ---- Build slides ----------------------------------------------------------------------------
-const roundsHost = document.getElementById("rounds");
-const results = ROUNDS.map(() => null); // did the room get it right?
-ROUNDS.forEach((r, i) => {
-  const s = document.createElement("section");
-  s.className = "slide";
-  s.innerHTML = `
-    <p class="kicker">Picture ${i + 1} of ${ROUNDS.length}</p>
-    <div class="game">
-      <div class="photo"><img src="img/${r.img}" alt="Round ${i + 1}: ${r.title}" loading="lazy"><div class="stamp ${r.answer}">${r.answer === "ai" ? "🤖 AI" : "📷 REAL"}</div></div>
-      <div style="display:flex;flex-direction:column;gap:12px">
-        <h2 style="margin:0">${r.title}</h2>
-        <div class="vote">
-          <button type="button" data-v="ai"><b>🤖 AI</b><span>0</span></button>
-          <button type="button" data-v="real"><b>📷 Real</b><span>0</span></button>
-        </div>
-        <button type="button" class="btn main reveal">Reveal ✨</button>
-        <div class="answer card">
-          <p style="margin:0"><b>${r.what}</b></p>
-          <p style="margin:8px 0 0">${r.tell}</p>
-          <p class="credit">${r.credit}</p>
-        </div>
-      </div>
-    </div>`;
-  const counts = { ai: 0, real: 0 };
-  s.querySelectorAll(".vote button").forEach((b) => b.addEventListener("click", () => {
-    counts[b.dataset.v]++; b.querySelector("span").textContent = counts[b.dataset.v];
-  }));
-  s.querySelector(".reveal").addEventListener("click", () => {
-    s.classList.add("revealed");
-    const total = counts.ai + counts.real;
-    results[i] = total ? counts[r.answer] / total : null;
-    renderScore();
-  });
-  roundsHost.parentNode.insertBefore(s, roundsHost);
-});
-roundsHost.remove();
-
-function renderScore() {
-  const played = results.filter((x) => x !== null);
-  const avg = played.length ? Math.round((played.reduce((a, b) => a + b, 0) / played.length) * 100) : null;
-  document.getElementById("score").innerHTML =
-    `<div class="dots" style="justify-content:center">${results.map((x) => `<i class="${x === null ? "" : x >= 0.5 ? "ok" : "no"}" title="${x === null ? "not voted" : Math.round(x * 100) + "% right"}"></i>`).join("")}</div>` +
-    (avg === null
-      ? `<p>Count votes on the picture slides to see the room's score here.</p>`
-      : `<p style="font-size:2rem;margin:10px 0 0"><b>${avg}%</b> of votes were right</p><p class="small">Green dot: most of the room got it. Red: the picture fooled you.</p>`);
-}
-renderScore();
-
 const VERDICT = { true: "True", misleading: "Misleading", false: "False", unverified: "Unverified" };
 const LENS = { balanced: "⚖️ Balanced judge", skeptic: "🔍 Skeptical judge", context: "🧭 Context judge" };
 const escapeHtml = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -663,14 +560,6 @@ async function liveCheck(text, out, status) {
     status.textContent = `Couldn't check live (${e.message}). Use “What did the judges say?” for the saved answer.`;
   }
 }
-
-// Credits table
-fetch("img/credits.json").then((r) => r.json()).then((rows) => {
-  document.getElementById("credits").innerHTML = "<tr><th>#</th><th>Picture</th><th>By</th><th>Licence</th></tr>" +
-    rows.map((c) => `<tr><td>${c.round}</td><td><a href="${escapeHtml(c.page)}" target="_blank" rel="noopener">${escapeHtml(c.title)}</a></td><td>${escapeHtml(c.artist)}</td><td>${escapeHtml(c.license)}</td></tr>`).join("");
-}).catch(() => {
-  document.getElementById("credits").innerHTML = ROUNDS.map((r, i) => `<tr><td>${i + 1}</td><td>${r.title}</td><td>${r.credit}</td></tr>`).join("");
-});
 
 // Explainer links work both from the app (/slides/) and from the repo (web/public/slides/).
 if (location.protocol === "file:") {
