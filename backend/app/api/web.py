@@ -6,6 +6,7 @@ GET  /api/check/{id}/card.png   shareable correction card
 POST /api/check/{id}/feedback   {"rating": "up"|"down", "note"?: str}; "down" goes to review
 POST /api/translate        {"language", "texts": [...]}: an answer or card, in another language
 POST /api/for-you          {"recent": [...], "language"}: myth busters picked for this person
+POST /api/ai-check         multipart: file. "Was this made or changed with AI?" (answers directly)
 Job ids are random 128-bit values, so a result URL is only known to whoever created it.
 """
 
@@ -17,6 +18,8 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, Response, UploadFile
 from pydantic import BaseModel, Field
 
+from app.ai_detect.signals import MediaKind
+from app.ai_detect.standalone import AICheckResult
 from app.api.telegram import get_queue, get_reviews
 from app.core.config import Settings, get_settings
 from app.core.jobs import MAX_UPLOAD_BYTES, JobRecord, JobStore, RedisJobStore
@@ -303,3 +306,52 @@ async def translate(
     if len(out.texts) != len(body.texts):
         raise HTTPException(502, "Translation failed. Please try again.")
     return out
+
+
+# ---- AI detector --------------------------------------------------------------------------------
+
+AI_CHECK_KINDS: dict[str, MediaKind] = {"image": "image", "video": "video", "audio": "audio"}
+
+
+@router.post("/ai-check")
+async def ai_check(
+    settings: Annotated[Settings, Depends(get_settings)],
+    limiter: Annotated[RateLimiter, Depends(get_limiter)],
+    feeds: Annotated[FeedCache, Depends(get_feeds)],
+    client_id: Annotated[str, Header(alias="X-Client-Id", min_length=8, max_length=64)],
+    file: Annotated[UploadFile, File()],
+) -> AICheckResult:
+    """Run every AI-content check on one picture, video or voice note. Nothing is kept."""
+    from uuid import uuid4
+
+    from app.ai_detect.standalone import check_media
+    from app.core.container import build_ai
+    from app.modality.media import temp_workdir
+
+    user_hash = hash_user(settings.user_hash_salt.get_secret_value(), "web", client_id)
+    if not await limiter.allow(f"ai:{user_hash}", settings.web_checks_per_hour):
+        raise HTTPException(429, "Too many checks. Please try again later.")
+    name = Path(file.filename or "upload").name
+    kind: MediaKind | None = AI_CHECK_KINDS.get((file.content_type or "").split("/")[0])
+    if kind is None and name.lower().endswith(HEIC_SUFFIXES):
+        kind = "image"
+    if kind is None:
+        raise HTTPException(415, "Send a photo, video or voice note.")
+    data = await file.read(MAX_UPLOAD_BYTES + 1)
+    if len(data) > MAX_UPLOAD_BYTES:
+        raise HTTPException(413, "File too large (max 20 MB).")
+    http = feeds.http
+    with temp_workdir() as work:  # the upload is deleted when this block ends
+        path = work / f"{uuid4().hex}{Path(name).suffix.lower()[:8]}"
+        await asyncio.to_thread(path.write_bytes, data)
+        try:
+            result: AICheckResult = await check_media(
+                path,
+                kind,
+                work,
+                build_ai(settings, http),
+                _engine(settings, http),
+            )
+        except Exception as exc:
+            raise HTTPException(422, "We could not open that file.") from exc
+    return result

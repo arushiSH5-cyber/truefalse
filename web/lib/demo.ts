@@ -2,7 +2,7 @@
  * Demo mode (NEXT_PUBLIC_DEMO=1): the public GitHub Pages build has no backend, so it shows
  * a few saved example answers instead of checking new messages. Every page says it's a demo.
  */
-import type { JobRecord, PublicResult } from "@/lib/api";
+import type { Ballot, JobRecord, PublicResult, Verdict } from "@/lib/api";
 
 export const DEMO = process.env.NEXT_PUBLIC_DEMO === "1";
 /** A static site (GitHub Pages): the demo, or the real app talking to a hosted checker. */
@@ -16,6 +16,11 @@ const WHO_MYTHS = {
   tier: 1,
   published: null,
 };
+
+// Example judge votes for the demo answers (the live app fills these from the real panel).
+function ballot(judge: string, model: string, verdict: Verdict, reason: string): Ballot {
+  return { judge, model, verdict, confidence: "high", reason, cited_evidence_ids: ["E1"], overruled: false };
+}
 
 function result(r: Partial<PublicResult> & Pick<PublicResult, "verdict" | "verdict_label">): PublicResult {
   return {
@@ -58,6 +63,18 @@ export const DEMO_EXAMPLES: DemoExample[] = [
       confidence_label: "Confidence: High",
       correction: `Garlic does not protect you from COVID-19. The WHO lists this as a myth: ${WHO_MYTHS.url}`,
       sources: [WHO_MYTHS],
+      claim_results: [
+        {
+          claim: "Eating garlic protects you from the coronavirus.",
+          verdict: "false",
+          ballots: [
+            ballot("balanced", "openai:gpt-5-mini", "false", "The WHO says there is no evidence that eating garlic protects people from the new coronavirus."),
+            ballot("skeptic", "google:gemini-3.5-flash-lite", "false", "A health body directly addresses this claim and says garlic does not prevent COVID-19."),
+            ballot("context", "google:gemini-3.1-flash-lite", "false", "Garlic is healthy, but the claim that it protects you from the virus is listed as a myth by the WHO."),
+          ],
+          how_decided: "3 of 3 judges said false, citing the sources.",
+        },
+      ],
     }),
   },
   {
@@ -73,6 +90,18 @@ export const DEMO_EXAMPLES: DemoExample[] = [
       confidence_label: "Confidence: High",
       correction: `5G does not spread COVID-19. Viruses can't travel on radio waves: ${WHO_MYTHS.url}`,
       sources: [WHO_MYTHS],
+      claim_results: [
+        {
+          claim: "5G mobile networks spread COVID-19.",
+          verdict: "false",
+          ballots: [
+            ballot("balanced", "openai:gpt-5-mini", "false", "The WHO states viruses cannot travel on radio waves or mobile networks."),
+            ballot("skeptic", "google:gemini-3.5-flash-lite", "false", "The cited WHO page directly contradicts the claim."),
+            { ...ballot("context", "google:gemini-3.1-flash-lite", "misleading", "The claim links two things that happened at the same time; COVID-19 also spread where there is no 5G."), confidence: "medium" },
+          ],
+          how_decided: "2 of 3 judges said false, citing the sources.",
+        },
+      ],
     }),
   },
   {

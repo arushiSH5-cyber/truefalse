@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import Camera from "@/components/Camera";
 import Doodle from "@/components/Doodle";
-import { getStatus, submitCheck } from "@/lib/api";
+import { getStatus, type ServerState, submitCheck } from "@/lib/api";
 import { fitPhoto } from "@/lib/browser";
 import { STATIC } from "@/lib/demo";
 import { useLabels } from "@/lib/i18n";
@@ -23,7 +23,7 @@ export default function CheckForm() {
   const [slowStart, setSlowStart] = useState(false);
   const [camera, setCamera] = useState(false);
   const [recording, setRecording] = useState(false);
-  const [server, setServer] = useState<"ok" | "no-key" | "down">("ok");
+  const [server, setServer] = useState<ServerState>("ok");
   const photoInput = useRef<HTMLInputElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const audioInput = useRef<HTMLInputElement>(null);
@@ -157,7 +157,7 @@ export default function CheckForm() {
       {server !== "ok" && (
         <div className="notice" role="status">
           <Doodle name="scout-sleep" size={52} />
-          <p className="wrap-any">{server === "down" ? t.serverDown : t.noKey}</p>
+          <p className="wrap-any">{server === "down" ? t.serverDown : server === "bad-key" ? t.badKey : t.noKey}</p>
         </div>
       )}
 
