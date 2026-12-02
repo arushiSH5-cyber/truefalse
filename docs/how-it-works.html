@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How TrueFalse Works</title>
+<meta name="description" content="How TrueFalse checks a forwarded message from top to bottom, how the LLM-as-judge panel votes, where it happens in the code, and how to present it.">
+<style>
+:root {
+  --bg: #fbf8f2; --card: #ffffff; --ink: #1f2430; --soft: #5d6575; --line: #e6e0d4;
+  --accent: #6c5ce7; --accent-soft: #efecff;
+  --true: #1f8a4c; --mis: #c76b00; --false: #c0392b; --unv: #6b7280;
+  --code-bg: #f3efe7;
+  font-family: "Nunito", ui-rounded, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14161c; --card: #1d2029; --ink: #eceef3; --soft: #a3a9b7; --line: #2e3240;
+    --accent: #a395ff; --accent-soft: #2a2747; --code-bg: #262a35;
+    --true: #3fc07a; --mis: #f0a23b; --false: #ff6b5e; --unv: #9aa1ad;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #14161c; --card: #1d2029; --ink: #eceef3; --soft: #a3a9b7; --line: #2e3240;
+  --accent: #a395ff; --accent-soft: #2a2747; --code-bg: #262a35;
+  --true: #3fc07a; --mis: #f0a23b; --false: #ff6b5e; --unv: #9aa1ad;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.6; font-size: 17px; }
+a { color: var(--accent); }
+code, pre { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.86em; }
+code { background: var(--code-bg); padding: 0.1em 0.35em; border-radius: 5px; }
+pre { background: var(--code-bg); padding: 14px 16px; border-radius: 12px; overflow-x: auto; line-height: 1.45; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 0 16px; }
+header.hero { padding: 56px 0 28px; }
+.hero h1 { font-size: clamp(2rem, 5vw, 3rem); margin: 0 0 8px; line-height: 1.1; }
+.hero p { color: var(--soft); font-size: 1.15rem; max-width: 46em; margin: 0; }
+nav.toc { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+nav.toc .wrap { display: flex; gap: 6px; overflow-x: auto; padding-top: 10px; padding-bottom: 10px; }
+nav.toc a { white-space: nowrap; text-decoration: none; color: var(--ink); padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); font-size: 0.9rem; background: var(--card); }
+nav.toc a:hover { border-color: var(--accent); }
+section { padding: 36px 0 8px; }
+h2 { font-size: 1.7rem; margin: 0 0 6px; }
+h3 { font-size: 1.2rem; margin: 22px 0 6px; }
+.lead { color: var(--soft); margin-top: 0; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px 20px; }
+.grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-weight: 700; font-size: 0.85rem; color: #fff; }
+.v-true { background: var(--true); } .v-misleading { background: var(--mis); } .v-false { background: var(--false); } .v-unverified { background: var(--unv); }
+/* pipeline */
+.flow { list-style: none; padding: 0; margin: 18px 0 0; counter-reset: step; }
+.flow li { position: relative; padding: 14px 16px 14px 64px; margin-bottom: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+.flow li::before { counter-increment: step; content: counter(step); position: absolute; left: 16px; top: 14px; width: 34px; height: 34px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 800; display: grid; place-items: center; }
+.flow li.judge { border: 2px solid var(--accent); }
+.flow .where { display: block; color: var(--soft); font-size: 0.9rem; margin-top: 4px; }
+.flow strong { font-size: 1.05rem; }
+/* judges diagram */
+.panel { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 16px 0; }
+@media (max-width: 640px) { .panel { grid-template-columns: 1fr; } }
+.judge-card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
+.judge-card h4 { margin: 0 0 4px; }
+.judge-card .model { color: var(--soft); font-size: 0.85rem; }
+.arrow { text-align: center; color: var(--soft); font-size: 1.4rem; margin: 4px 0; }
+/* simulator */
+.sim { display: grid; gap: 12px; }
+.sim-row { display: grid; grid-template-columns: 150px 1fr; gap: 10px; align-items: center; }
+@media (max-width: 560px) { .sim-row { grid-template-columns: 1fr; } }
+.choices { display: flex; flex-wrap: wrap; gap: 6px; }
+.choices button { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 0.9rem; cursor: pointer; }
+.choices button[aria-pressed="true"] { color: #fff; border-color: transparent; }
+.choices button[data-v="true"][aria-pressed="true"] { background: var(--true); }
+.choices button[data-v="misleading"][aria-pressed="true"] { background: var(--mis); }
+.choices button[data-v="false"][aria-pressed="true"] { background: var(--false); }
+.choices button[data-v="unverified"][aria-pressed="true"], .choices button[data-v="none"][aria-pressed="true"] { background: var(--unv); }
+.outcome { border-radius: 16px; padding: 16px 18px; border: 2px dashed var(--line); }
+.outcome .big { font-size: 1.5rem; font-weight: 800; }
+label.toggle { display: flex; gap: 8px; align-items: center; font-size: 0.95rem; }
+table { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
+th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--soft); font-weight: 700; }
+.tablewrap { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+.note { border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 12px 16px; border-radius: 0 12px 12px 0; }
+.script li { margin-bottom: 8px; }
+footer { padding: 40px 0 60px; color: var(--soft); font-size: 0.9rem; }
+.theme { position: fixed; right: 14px; bottom: 14px; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 8px 12px; font: inherit; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<header class="hero wrap">
+  <h1>How TrueFalse works</h1>
+  <p>Someone forwards a rumor. TrueFalse reads it, finds the claims, searches trusted sources, and asks a <strong>panel of AI judges</strong> from different companies to vote. If they don't agree, or no source backs an answer, it says <strong>Unverified</strong> instead of guessing.</p>
+  <p style="margin-top:12px">For the 3D top-to-bottom view, open <a href="how-it-works-3d.html">how-it-works-3d.html</a>.</p>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap">
+    <a href="#journey">1 · The journey</a>
+    <a href="#judge">2 · LLM-as-judge</a>
+    <a href="#simulator">3 · Try the vote</a>
+    <a href="#code">4 · Where in the code</a>
+    <a href="#features">5 · Features</a>
+    <a href="#run">6 · Make it work</a>
+    <a href="#present">7 · How to present</a>
+    <a href="#faq">8 · Questions</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<section id="journey">
+  <h2>1 · The journey of one message</h2>
+  <p class="lead">Example: someone forwards <em>"El agua caliente con limón cura el cáncer. ¡Compártelo!"</em> ("Hot lemon water cures cancer").</p>
+  <ol class="flow">
+    <li><strong>It arrives.</strong> From the web app, the Chrome extension, the share button, or a chat bot (WhatsApp, Telegram, Instagram, Messenger). It goes into a job queue so the user gets "Checking…" straight away.
+      <span class="where"><code>backend/app/api/web.py</code>, <code>app/ingestion/</code>, <code>app/worker.py</code></span></li>
+    <li><strong>Media is read.</strong> Photos and screenshots are read by a vision model, voice notes become text (Whisper), videos are cut into keyframes, links are opened (articles, YouTube, TikTok, X, Instagram previews). AI-made-content checks also run here.
+      <span class="where"><code>app/modality/process.py</code>, <code>app/ai_detect/</code></span></li>
+    <li><strong>Claims are pulled out.</strong> An LLM finds the factual claims, translates each to English for searching, and notes who / did what / where / when. It detects the language, including mixed and romanized text.
+      <span class="where"><code>app/claims/extract.py</code> · prompt <code>claim_extract.v2.md</code></span></li>
+    <li><strong>Known answers first.</strong> Has a fact-checker already checked this? Has someone sent us the same claim recently? Then we reuse it.
+      <span class="where"><code>app/matching/</code> (fact-check index, verdict cache) · <code>app/research/sources/known.py</code></span></li>
+    <li><strong>Research agent.</strong> An LLM with search tools looks for evidence: Google Fact Check, PubMed, Semantic Scholar, Wikipedia, news (GDELT, Brave). Every claim is always searched in English <em>and</em> in its own language. Each source gets a trust tier: 1 = science and official bodies, 2 = news agencies and fact-checkers, 3 = other sites.
+      <span class="where"><code>app/research/agent.py</code>, <code>app/research/tiers.py</code></span></li>
+    <li class="judge"><strong>LLM-as-judge panel votes.</strong> Three AI judges, ideally from different companies, each read the same claims and numbered evidence and vote True / Misleading / False / Unverified, citing evidence IDs. Code combines the votes with strict rules. <a href="#judge">Details below ↓</a>
+      <span class="where"><code>app/verify/judges.py</code> · prompts <code>judge.v1.md</code>, <code>judge_skeptic.v1.md</code>, <code>judge_context.v1.md</code></span></li>
+    <li><strong>Grounding check.</strong> Another LLM pass checks every sentence of the explanation against the cited sources. Sentences the sources don't support are deleted.
+      <span class="where"><code>app/safety/grounding_check.py</code></span></li>
+    <li><strong>Safety rules.</strong> Health claims get a "talk to a doctor" note; dangerous ones get a stronger warning; old sources and satire are flagged.
+      <span class="where"><code>app/safety/topic_rules.py</code></span></li>
+    <li><strong>The reply is written</strong> in the user's language: verdict, a two-line reason, up to 3 sources (links are added by code, never by the AI), and a polite message to forward back to the group.
+      <span class="where"><code>app/respond/compose.py</code> · prompt <code>compose.v2.md</code></span></li>
+  </ol>
+</section>
+
+<section id="judge">
+  <h2>2 · LLM-as-judge, explained</h2>
+  <p class="lead"><strong>LLM-as-judge</strong> means using a language model to <em>evaluate</em> something instead of writing it. Here, each judge reads a claim and the evidence we found, and decides how well the evidence supports the claim. We use <strong>several judges</strong> and let code count the votes, because one model can be confidently wrong.</p>
+
+  <h3>The three judges (same evidence, different jobs)</h3>
+  <div class="panel">
+    <div class="judge-card">
+      <h4>⚖️ Balanced judge</h4>
+      <div class="model">e.g. GPT (OpenAI) · <code>judge.v1.md</code></div>
+      <p>Weighs the evidence by tier and asks: does reliable evidence directly support or contradict the claim?</p>
+    </div>
+    <div class="judge-card">
+      <h4>🔍 Skeptical judge</h4>
+      <div class="model">e.g. Gemini · <code>judge_skeptic.v1.md</code></div>
+      <p>Guards against overconfidence. Evidence must match the exact subject, place and time. When in doubt: Unverified.</p>
+    </div>
+    <div class="judge-card">
+      <h4>🧭 Context judge</h4>
+      <div class="model">e.g. Claude or another Gemini · <code>judge_context.v1.md</code></div>
+      <p>Spots claims that are technically true but misleading: old photos, cherry-picked numbers, satire, "a small effect sold as a cure".</p>
+    </div>
+  </div>
+
+  <h3>What a judge receives and must return</h3>
+  <div class="grid">
+    <div class="card">
+      <strong>Input</strong>
+<pre>Claims:
+0. [health] Hot lemon water cures cancer.
+
+Evidence:
+[{"id": "E1", "tier": 1,
+  "title": "Complementary and Alternative
+            Medicine", "publisher": "NCI",
+  "quote": "No evidence that ... cures cancer"},
+ {"id": "E2", "tier": 2, "publisher": "AFP",
+  "fact_checker_rating": "False", ...}]</pre>
+    </div>
+    <div class="card">
+      <strong>Output (strict JSON, validated)</strong>
+<pre>{"judgements": [{
+  "claim_index": 0,
+  "verdict": "false",
+  "confidence": "high",
+  "explanation": "Cancer experts say there
+     is no evidence lemon water cures
+     cancer...",
+  "cited_evidence_ids": ["E1", "E2"]
+}]}</pre>
+    </div>
+  </div>
+
+  <h3>How the votes become one answer (code, not AI)</h3>
+  <ol>
+    <li><strong>No source, no verdict.</strong> A vote that isn't Unverified but cites no real evidence ID is turned into Unverified. This is the core rule (<code>enforce_core_rule</code>).</li>
+    <li><strong>Need 2 matching votes.</strong> The verdict at least two judges gave wins.</li>
+    <li><strong>True vs. false = disagreement.</strong> If one says True and another says False or Misleading, the answer is <span class="pill v-unverified">Unverified</span> and it's flagged for a person to review.</li>
+    <li><strong>"Wrong but not how wrong."</strong> One says False and one says Misleading: it's called <span class="pill v-misleading">Misleading</span>, the milder one.</li>
+    <li><strong>Confidence check.</strong> A small calibration model turns agreement, source tier, number of sources and fact-check agreement into a probability. Below 50%, the answer is Unverified.</li>
+    <li><strong>Fact-checkers disagree with the judges?</strong> If a cited professional fact-check says the opposite, the answer is Unverified and flagged for review.</li>
+    <li><strong>Only shared sources are shown.</strong> The app shows sources that 2+ agreeing judges cited, which keeps off-topic links out.</li>
+  </ol>
+  <p class="note">The app now shows this panel: under every answer, <strong>"How the AI judges voted"</strong> lists each judge's model, role, vote, confidence and reason, plus one line on how the votes became the verdict.</p>
+
+  <h3>Why different companies' models?</h3>
+  <p>Models from the same family tend to make the <em>same</em> mistakes. A panel of GPT + Gemini + Claude catches more errors than one model asked three times. TrueFalse builds the panel from whatever keys you set:</p>
+  <div class="tablewrap"><table>
+    <tr><th>Keys in <code>.env</code></th><th>Judges you get</th></tr>
+    <tr><td>Gemini only</td><td>3 different Gemini models (from <code>GEMINI_MODELS</code>)</td></tr>
+    <tr><td>Gemini + OpenAI</td><td>GPT (<code>OPENAI_MODEL</code>) + 2 Gemini models</td></tr>
+    <tr><td>Anthropic + OpenAI + Gemini</td><td>Claude + GPT + Gemini</td></tr>
+    <tr><td>Your own choice</td><td>Set <code>JUDGE_MODELS=openai:gpt-5-mini,google:gemini-3.5-flash-lite,anthropic:claude-sonnet-5-5</code></td></tr>
+  </table></div>
+</section>
+
+<section id="simulator">
+  <h2>3 · Try the vote yourself</h2>
+  <p class="lead">Pick what each judge says and see what TrueFalse answers. This simplified version uses the same rules as <code>decide()</code> in <code>judges.py</code>.</p>
+  <div class="card sim" id="sim">
+    <div class="sim-row"><strong>⚖️ Balanced</strong><div class="choices" data-judge="0"></div></div>
+    <div class="sim-row"><strong>🔍 Skeptical</strong><div class="choices" data-judge="1"></div></div>
+    <div class="sim-row"><strong>🧭 Context</strong><div class="choices" data-judge="2"></div></div>
+    <label class="toggle"><input type="checkbox" id="fcContra"> A cited professional fact-check says the opposite</label>
+    <label class="toggle"><input type="checkbox" id="weak"> The only sources are weak (one tier-3 web page)</label>
+    <div class="outcome" id="outcome" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="code">
+  <h2>4 · Where everything happens in the code</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Step</th><th>File</th><th>What to look at</th></tr>
+    <tr><td>Web API</td><td><code>backend/app/api/web.py</code></td><td><code>/api/check</code>, <code>/api/ai-check</code>, <code>/api/for-you</code></td></tr>
+    <tr><td>Whole pipeline</td><td><code>backend/app/pipeline.py</code></td><td><code>_run()</code>: every step in order</td></tr>
+    <tr><td>Choosing the judges</td><td><code>backend/app/core/container.py</code></td><td><code>build_panel()</code>, <code>auto_judge_specs()</code></td></tr>
+    <tr><td>Judge prompts</td><td><code>backend/app/prompts/judge*.md</code></td><td>The three lenses and the task format</td></tr>
+    <tr><td>Voting rules</td><td><code>backend/app/verify/judges.py</code></td><td><code>judge()</code> runs the judges in parallel; <code>decide()</code> counts votes</td></tr>
+    <tr><td>Confidence</td><td><code>backend/app/verify/calibration.py</code></td><td>Probability from agreement, tier, sources</td></tr>
+    <tr><td>Each judge's ballot</td><td><code>backend/app/core/models.py</code> → <code>Ballot</code></td><td>Model, lens, vote, reason, citations</td></tr>
+    <tr><td>Shown in the app</td><td><code>web/components/ResultView.tsx</code> → <code>Judges</code></td><td>"How the AI judges voted"</td></tr>
+    <tr><td>AI providers</td><td><code>app/core/gemini.py</code>, <code>app/core/providers.py</code>, <code>app/core/llm.py</code></td><td>Gemini (REST), OpenAI, Claude, all with validated JSON output</td></tr>
+    <tr><td>AI-content detector</td><td><code>backend/app/ai_detect/</code>, <code>web/components/AICheck.tsx</code></td><td>C2PA, metadata, classifiers, reverse image, vision hint</td></tr>
+    <tr><td>Evaluation</td><td><code>backend/eval/run.py</code></td><td>Judge panel vs. single LLM vs. fact-check lookup</td></tr>
+  </table></div>
+</section>
+
+<section id="features">
+  <h2>5 · Features</h2>
+  <div class="grid">
+    <div class="card"><h3>✅ True or False check</h3><p>Text, screenshots, photos, voice notes, videos and links, in any language. Verdict, two-line reason, sources and a message to forward back.</p></div>
+    <div class="card"><h3>👩‍⚖️ Visible judge panel</h3><p>See each AI judge's vote and reason, and how the final answer was decided. Disagreement → Unverified + human review.</p></div>
+    <div class="card"><h3>🤖 AI or real?</h3><p>A separate tab: upload a photo, video or voice note. It checks signed AI labels (C2PA), AI tags in the file, earlier copies online, optional detectors, and an AI vision model's opinion, which counts only as a hint.</p></div>
+    <div class="card"><h3>💜 For you</h3><p>Swipeable myth-buster reels: common myths from WHO, NCI, CDC and NHS, plus recent fact-checks matched to what you checked. Recommendations come from real fact-checkers, never written by the AI.</p></div>
+    <div class="card"><h3>💬 Chat apps</h3><p>WhatsApp, Telegram, Instagram DMs, Messenger, the share button on phones, and a Chrome extension (right-click → check).</p></div>
+    <div class="card"><h3>📊 Evaluation</h3><p>Compares the full system with one LLM alone and with fact-check lookup alone, on X-Fact, MultiClaim and your own forwards. Reports accuracy, macro-F1 and false-alarm rate.</p></div>
+  </div>
+</section>
+
+<section id="run">
+  <h2>6 · Make it work end to end</h2>
+  <ol>
+    <li><strong>Get working keys.</strong> At least one of these:
+      <ul>
+        <li>Gemini (free): <a href="https://aistudio.google.com/apikey">aistudio.google.com/apikey</a></li>
+        <li>OpenAI: <a href="https://platform.openai.com/api-keys">platform.openai.com/api-keys</a> (adds a GPT judge)</li>
+        <li>Anthropic: <a href="https://console.anthropic.com/">console.anthropic.com</a> (Claude as main model and judge)</li>
+      </ul>
+      Two different companies give you a real multi-model panel.</li>
+    <li><strong>Save them</strong> without showing them on screen: copy a key, then run <code>python3 scripts/set_key.py</code> from the repo folder. Repeat for each key.</li>
+    <li><strong>Start it:</strong> <code>./run.sh</code> opens <a href="http://localhost:3200">localhost:3200</a>. <code>./run.sh --share</code> gives a public link for a demo.</li>
+    <li><strong>Check the judges:</strong> the terminal prints <code>judge_panel judges=[...]</code> at the first check, so you can confirm which models are voting.</li>
+    <li><strong>Hosted version:</strong> in Render's dashboard, add <code>OPENAI_API_KEY</code> next to <code>GEMINI_API_KEY</code>, then redeploy.</li>
+  </ol>
+</section>
+
+<section id="present">
+  <h2>7 · How to present it (about 5 minutes)</h2>
+  <ol class="script">
+    <li><strong>The problem (30 s).</strong> Rumors spread in family group chats, in every language, as screenshots and voice notes. Fact-checks exist, but nobody looks them up.</li>
+    <li><strong>Live demo (90 s).</strong> Paste the Spanish lemon-water message. Show the verdict, the two-line reason, the sources, and the "Forward this" message.</li>
+    <li><strong>Open the judge panel (60 s).</strong> "Three AI models from different companies read the same evidence. Each has a role: balanced, skeptical, context. Code counts the votes. Two must agree, and every vote must cite a source." Show the one-line "how it was decided".</li>
+    <li><strong>Show the safety net (30 s).</strong> Use the simulator in section 3: one judge says True and two say False, so the answer is Unverified and goes to human review. "We never guess."</li>
+    <li><strong>AI or real? (30 s).</strong> Upload an AI-generated image. Explain that signed labels and file tags are strong evidence, while the vision model's opinion is only a hint.</li>
+    <li><strong>For you (20 s).</strong> Swipe the myth-buster reels.</li>
+    <li><strong>Evidence it works (30 s).</strong> The eval compares the panel with a single LLM and with fact-check lookup. Show accuracy and false-alarm rate once you've run it.</li>
+  </ol>
+  <p class="note">Tip: open <a href="how-it-works-3d.html">the 3D view</a> during the "how it works" part and press <em>Play the journey</em>.</p>
+</section>
+
+<section id="faq">
+  <h2>8 · Questions you may get</h2>
+  <h3>Isn't it risky to let an AI decide what's true?</h3>
+  <p>The AI never decides alone. Judges may only use the evidence we give them, must cite it, and code applies the rules. Disagreement, weak sources or a contradicting fact-check all end in Unverified, flagged for a person.</p>
+  <h3>Why not just ask one LLM?</h3>
+  <p>One model can be confidently wrong and has no sources. The eval compares exactly this: <code>single_judge</code> vs. the full panel.</p>
+  <h3>Can the AI make up links?</h3>
+  <p>No. Links come only from the evidence the search tools found, and code adds them to the reply.</p>
+  <h3>Is AI-image detection reliable?</h3>
+  <p>Only signed Content Credentials and generator tags are strong evidence. Detectors and the vision model are hints, so users are only warned with one strong signal or two independent hints.</p>
+</section>
+
+</main>
+
+<footer class="wrap">TrueFalse · MIT licence · Made by Arushi Nirmal</footer>
+<button class="theme" id="theme" type="button">🌓 Theme</button>
+
+<script>
+(function () {
+  // Theme toggle (remembered in this browser if storage works).
+  const root = document.documentElement;
+  try { const t = localStorage.getItem("tf-theme"); if (t) root.dataset.theme = t; } catch (e) {}
+  document.getElementById("theme").addEventListener("click", () => {
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("tf-theme", root.dataset.theme); } catch (e) {}
+  });
+
+  // Vote simulator: the rules of decide() in backend/app/verify/judges.py, simplified.
+  const OPTIONS = [["true", "True"], ["misleading", "Misleading"], ["false", "False"], ["unverified", "Unverified"], ["none", "No answer"]];
+  const votes = ["false", "false", "misleading"];
+  const LABEL = { true: "True", misleading: "Misleading", false: "False", unverified: "Unverified" };
+
+  document.querySelectorAll(".choices").forEach((box) => {
+    const j = Number(box.dataset.judge);
+    OPTIONS.forEach(([v, text]) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.dataset.v = v; b.textContent = text;
+      b.addEventListener("click", () => { votes[j] = v; render(); });
+      box.appendChild(b);
+    });
+  });
+  document.getElementById("fcContra").addEventListener("change", render);
+  document.getElementById("weak").addEventListener("change", render);
+
+  function decide() {
+    const cast = votes.filter((v) => v !== "none");
+    if (cast.length < 2) return ["unverified", "Fewer than 2 judges answered, so there is no panel decision.", true];
+    const count = {}; cast.forEach((v) => (count[v] = (count[v] || 0) + 1));
+    let [top, n] = Object.entries(count).sort((a, b) => b[1] - a[1])[0];
+    const negative = cast.filter((v) => v === "false" || v === "misleading").length;
+    if (n < 2 && negative >= 2) { top = "misleading"; n = negative; }
+    if (n < 2 || (count.true && negative)) return ["unverified", "The judges disagree (or one says True while another says it's wrong). We never guess.", true];
+    if (top === "unverified") return ["unverified", "Most judges found the evidence too weak.", false];
+    if (document.getElementById("fcContra").checked) return ["unverified", "A professional fact-check contradicts the judges.", true];
+    if (document.getElementById("weak").checked) return ["unverified", "Agreement alone isn't enough: the calibrated confidence is below 50% with only one weak source.", false];
+    const note = top === "misleading" && (count.misleading || 0) < 2 ? " The judges agree it's wrong but not how wrong, so it takes the milder verdict." : "";
+    return [top, `${n} of ${votes.length} judges agree, each citing sources.${note}`, false];
+  }
+
+  function render() {
+    document.querySelectorAll(".choices").forEach((box) => {
+      const j = Number(box.dataset.judge);
+      box.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === votes[j])));
+    });
+    const [v, why, review] = decide();
+    document.getElementById("outcome").innerHTML =
+      `<div class="big">TrueFalse answers: <span class="pill v-${v}">${LABEL[v]}</span></div>` +
+      `<p style="margin:8px 0 0">${why}</p>` +
+      (review ? `<p style="margin:6px 0 0">👥 Flagged for a person to review.</p>` : "");
+  }
+  render();
+})();
+</script>
+</body>
+</html>

@@ -84,8 +84,20 @@ add as testers can message the bot.
 
 1. Reads the message, picture, voice note or link and pulls out the claims
 2. Searches fact-checkers, PubMed, Semantic Scholar and Wikipedia
-3. Three AI judges vote on each claim, using only those sources
+3. Three AI judges (LLM-as-judge), from different companies when you have the keys, vote on each
+   claim using only those sources. Code counts the votes: two must agree and cite a source, or the
+   answer is Unverified. Each answer shows **how the AI judges voted**.
 4. Drops anything the sources don't back, then answers in your language
+
+The app also has an **AI or real?** tab (was this photo, video or voice made with AI?) and
+**For you** (myth-buster reels from real fact-checkers).
+
+Explainers: [docs/how-it-works.html](docs/how-it-works.html) (with a judge-vote simulator and a
+presentation script) and [docs/how-it-works-3d.html](docs/how-it-works-3d.html) (3D, top to
+bottom). Open them in a browser; the 3D one needs internet for its 3D library.
+
+**Keys:** Gemini alone works (three different Gemini models judge). Add `OPENAI_API_KEY` and/or
+`ANTHROPIC_API_KEY` with `python3 scripts/set_key.py` to get judges from different companies.
 
 ## Privacy
 
