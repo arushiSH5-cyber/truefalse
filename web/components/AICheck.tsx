@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Doodle from "@/components/Doodle";
+import { localAICheck } from "@/lib/aiLocal";
 import { aiCheck, type AICheckResult, type AIOverall } from "@/lib/api";
 import { isWebUrl } from "@/lib/browser";
 import { type Labels, useLabels } from "@/lib/i18n";
@@ -25,6 +26,7 @@ export default function AICheck() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<AICheckResult | null>(null);
+  const [quick, setQuick] = useState(false); // the server couldn't: checked on this device
 
   async function run() {
     if (!file) return;
@@ -35,10 +37,22 @@ export default function AICheck() {
     setBusy(true);
     setError(null);
     setResult(null);
+    setQuick(false);
     try {
       setResult(await aiCheck(file));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
+      const status = (err as { status?: number }).status;
+      // An older checker without this feature (404), or no connection: read the file's own labels.
+      if (status === undefined || status === 404 || status === 405 || status >= 500) {
+        try {
+          setResult(await localAICheck(file));
+          setQuick(true);
+        } catch {
+          setError("We could not read that file.");
+        }
+      } else {
+        setError(err instanceof Error ? err.message : "Something went wrong.");
+      }
     } finally {
       setBusy(false);
     }
@@ -63,7 +77,7 @@ export default function AICheck() {
           />
         </label>
         <button type="button" className="btn btn-main btn-big" disabled={!file || busy} onClick={run}>
-          {busy ? t.aiBusy : t.aiRun}
+          {busy ? t.aiBusy : file ? t.aiRun : t.aiPickFirst}
         </button>
         {error && (
           <p role="alert" className="small">
@@ -71,6 +85,7 @@ export default function AICheck() {
           </p>
         )}
       </section>
+      {result && quick && <p className="card small">{t.aiQuick}</p>}
       {result && <Answer r={result} t={t} />}
     </div>
   );

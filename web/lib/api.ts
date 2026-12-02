@@ -200,7 +200,9 @@ export async function aiCheck(file: File): Promise<AICheckResult> {
   });
   if (!res.ok) {
     const detail = await res.json().catch(() => ({}));
-    throw new Error(typeof detail.detail === "string" ? detail.detail : `Error ${res.status}`);
+    const err = new Error(typeof detail.detail === "string" ? detail.detail : `Error ${res.status}`);
+    (err as Error & { status?: number }).status = res.status;
+    throw err;
   }
   return (await res.json()) as AICheckResult;
 }

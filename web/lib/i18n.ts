@@ -65,6 +65,8 @@ const EN = {
   aiIntro: "Add a photo, video or voice note. We look for signed AI labels, AI tags in the file, earlier copies online, and let an AI model look for visual clues.",
   aiPick: "Choose a photo, video or voice note",
   aiRun: "Check for AI",
+  aiPickFirst: "Choose a file first ↑",
+  aiQuick: "Quick check on your device: we read the AI labels inside the file. The full check (signed Content Credentials, earlier copies online, an AI model's look) needs the updated checker.",
   aiBusy: "Looking closely…",
   aiLook: "What the AI vision model noticed",
   aiLookNote: "A hint only: AI pictures are often impossible to spot by eye.",
