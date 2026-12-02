@@ -227,6 +227,44 @@ td, th { border-bottom: 2px dashed color-mix(in srgb, var(--line) 30%, transpare
   </div>
 </section>
 
+<!-- Honest drawbacks -->
+<section class="slide bg-yellow">
+  <h2>What's hard (honest drawbacks)</h2>
+  <div class="grid3">
+    <div class="card"><h3>🔥 Token burn</h3><p>One text check is about <b>8 to 15 AI calls</b>: find the claims, research (up to 8 searches), <b>3 judges</b>, a grounding check, then the reply. Photos and voice notes add more. Three judges means roughly three times the judging cost.</p></div>
+    <div class="card"><h3>💸 Cost vs. free</h3><p>On top paid models we estimate about <b>$0.30 per claim</b>. On Gemini's free tier it costs nothing, but there are daily limits, so the shared demo stops at <b>100 checks a day</b>.</p></div>
+    <div class="card"><h3>🐢 Speed</h3><p>A check takes about 30 to 90 seconds. The free server sleeps when idle, and the first check after that took <b>52 seconds</b> just to wake it.</p></div>
+    <div class="card"><h3>📚 Evidence gaps</h3><p>No good source means <b>Unverified</b> (vitamin C, bulls). And sometimes there's only one source, like Wikipedia for the honey myth.</p></div>
+    <div class="card"><h3>🤖 AI pictures</h3><p>WhatsApp strips the labels that prove a picture is AI. The ChatGPT picture slipped past us. Invisible watermarks like Google's SynthID can't be checked by the public.</p></div>
+    <div class="card"><h3>🔒 Closed platforms</h3><p>Instagram and Facebook posts often hide behind a login, so we only see the public preview, or nothing.</p></div>
+  </div>
+</section>
+
+<!-- What we wanted but didn't reach yet -->
+<section class="slide bg-sky">
+  <h2>What we wanted, but didn't reach (yet)</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>🎯 Not done yet</h3>
+      <ul>
+        <li><b>Real accuracy numbers:</b> the evaluation is built (TrueFalse vs. one chatbot vs. fact-check lookup) but not yet run at scale with paid keys</li>
+        <li><b>Judges from 3 different companies</b> on the free hosted version: right now that only happens with OpenAI or Anthropic keys</li>
+        <li><b>Mixed-language speech</b> in one sentence (Hinglish voice notes)</li>
+        <li><b>Every button translated:</b> answers are, some buttons aren't</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>🚀 Next ideas</h3>
+      <ul>
+        <li><b>Cut token burn:</b> a small, cheap model first, and the full 3-judge panel only when it's unsure or the claim is risky</li>
+        <li><b>Reuse more:</b> the exact same forward already reuses its answer for 7 days; catching <i>reworded</i> versions of a rumor would save much more</li>
+        <li><b>People in the loop:</b> send flagged answers to real fact-checkers</li>
+        <li><b>Privacy:</b> paid or local models, so free-tier providers don't see what people check</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
 <!-- Try it -->
 <section class="slide bg-pink">
   <div class="center">
