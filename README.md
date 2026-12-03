@@ -96,12 +96,10 @@ The app also has a **Quiz** tab (a quick true-or-false game with built-in questi
 live by the judges). It is served with the app at `/slides/`
 (locally `http://localhost:3200/slides/` after `./run.sh`, and on the GitHub Pages site).
 
-Explainers: [docs/how-it-works.html](docs/how-it-works.html) (with a judge-vote simulator and a
-presentation script) and [docs/how-it-works-3d.html](docs/how-it-works-3d.html) (3D, top to
-bottom). Both are also live next to the app:
-[2D](https://arushish5-cyber.github.io/truefalse/how-it-works.html) and
-[3D](https://arushish5-cyber.github.io/truefalse/how-it-works-3d.html). The 3D one needs internet
-for its 3D library.
+Explainer: [docs/how-it-works-3d.html](docs/how-it-works-3d.html), a 3D walk through the ten
+steps, top to bottom. It is also live next to the app at
+[/how-it-works-3d.html](https://arushish5-cyber.github.io/truefalse/how-it-works-3d.html) and needs
+internet for its 3D library.
 
 Submission files: the report ([docs/submission/TrueFalse-report.pdf](docs/submission/TrueFalse-report.pdf))
 and the class slides ([docs/submission/TrueFalse-slides.pptx](docs/submission/TrueFalse-slides.pptx)).

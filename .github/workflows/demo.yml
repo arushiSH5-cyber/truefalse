@@ -44,8 +44,8 @@ jobs:
           NEXT_PUBLIC_API_URL: ${{ vars.TRUEFALSE_API_URL }}
           NEXT_PUBLIC_BASE_PATH: /truefalse
       - run: touch out/.nojekyll
-      # The 2D and 3D explainers live in docs/; publish them next to the app.
-      - run: cp ../docs/how-it-works.html ../docs/how-it-works-3d.html out/
+      # The 3D explainer lives in docs/; publish it next to the app.
+      - run: cp ../docs/how-it-works-3d.html out/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web/out

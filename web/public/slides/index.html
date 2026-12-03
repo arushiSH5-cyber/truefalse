@@ -178,7 +178,7 @@ td, th { border-bottom: 2px dashed color-mix(in srgb, var(--line) 30%, transpare
     <div class="card"><b>👩‍⚖️ 3 judges</b>Vote using only those sources</div><div class="arrow">→</div>
     <div class="card"><b>💬 Reply</b>In your language, with sources and a kind message to send back</div>
   </div>
-  <p style="margin-top:18px">See it in 3D: <a href="../how-it-works-3d.html" id="link3d">how-it-works-3d.html</a> · Full explainer: <a href="../how-it-works.html" id="link2d">how-it-works.html</a></p>
+  <p style="margin-top:18px">See it in 3D: <a href="../how-it-works-3d.html" id="link3d">how-it-works-3d.html</a></p>
 </section>
 
 <!-- Real world -->
@@ -587,11 +587,9 @@ async function liveCheck(text, out, status) {
 // Explainer links work both from the app (/slides/) and from the repo (web/public/slides/).
 if (location.protocol === "file:") {
   document.getElementById("link3d").href = "../../../docs/how-it-works-3d.html";
-  document.getElementById("link2d").href = "../../../docs/how-it-works.html";
 } else {
   // Published next to the app by the site workflow: /truefalse/how-it-works-3d.html
   document.getElementById("link3d").href = "../how-it-works-3d.html";
-  document.getElementById("link2d").href = "../how-it-works.html";
 }
 
 // ---- Navigation --------------------------------------------------------------------------------
