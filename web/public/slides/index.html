@@ -137,7 +137,7 @@ td, th { border-bottom: 2px dashed color-mix(in srgb, var(--line) 30%, transpare
       <ul>
         <li>Every vote must <b>cite a source</b>, or it doesn't count</li>
         <li>At least <b>2 judges must agree</b></li>
-        <li>One says True and another says False → <span class="pill v-unverified">Unverified</span> and a person reviews it</li>
+        <li>One says True and another says False → <span class="pill v-unverified">Unverified</span>, flagged for a person to review</li>
         <li>"Wrong, but how wrong?" → the milder verdict, <span class="pill v-misleading">Misleading</span></li>
       </ul>
       <p><b>TrueFalse would rather say "I'm not sure" than guess.</b></p>
@@ -145,24 +145,25 @@ td, th { border-bottom: 2px dashed color-mix(in srgb, var(--line) 30%, transpare
   </div>
 </section>
 
-<!-- Chatbot vs TrueFalse: live activity -->
+<!-- Chatbot vs TrueFalse: the honest version -->
 <section class="slide bg-lilac">
-  <h2>Why not just ask a chatbot?</h2>
+  <h2>Why not just ask ChatGPT?</h2>
   <div class="grid2">
     <div class="card">
-      <h3>🗣️ Live: ask it 3 times</h3>
-      <p>Someone open Claude, ChatGPT or Gemini and ask, in three new chats:</p>
-      <p class="card bg-yellow" style="box-shadow:none"><b>“Was honey found in ancient Egyptian tombs still edible?”</b></p>
-      <p>Then compare: same answer every time? Sure of itself? Which <b>sources</b> did it show you?</p>
+      <h3>Honestly: chatbots are good at this</h3>
+      <ul>
+        <li>We asked ChatGPT and Gemini about our myths: right answers, with sources</li>
+        <li>For famous myths, they're as accurate as we are</li>
+        <li>We don't claim to be more accurate (no big test yet)</li>
+      </ul>
     </div>
     <div class="card">
-      <h3>👩‍⚖️ What TrueFalse does differently</h3>
+      <h3>Where TrueFalse is different</h3>
       <ul>
-        <li>Searches first, then judges <b>only from what it found</b></li>
-        <li>Three judges from different companies, the same evidence</li>
-        <li>Code, not AI, counts the votes</li>
-        <li>Shows every source, so you can disagree with it, like the honey one!</li>
-        <li>Says <span class="pill v-unverified">Unverified</span> when it can't back an answer</li>
+        <li><b>No question to type:</b> just forward the screenshot, voice note or video</li>
+        <li><b>Ready to send:</b> a polite reply for the group, in your language</li>
+        <li><b>Rules in code:</b> no source means <span class="pill v-unverified">Unverified</span>, and links can't be made up</li>
+        <li><b>Consistent:</b> same claim, same answer for 7 days</li>
       </ul>
     </div>
   </div>
@@ -209,23 +210,28 @@ td, th { border-bottom: 2px dashed color-mix(in srgb, var(--line) 30%, transpare
 
 <!-- Plan for tokens and latency -->
 <section class="slide bg-pink">
-  <h2>How we plan to fix them</h2>
+  <h2>The real plan for tokens and waiting</h2>
   <div class="grid2">
     <div class="card">
-      <h3>🔥 Fewer tokens</h3>
+      <h3>🔥 Fewer tokens (goal: ~30,000 → ~10,000 per check)</h3>
       <ul>
-        <li>Try one cheap model first, and call the 3 judges only when it isn't sure</li>
-        <li>Shrink the evidence to the sentences that matter before the judges read it</li>
-        <li>Save answers to viral rumors so the next person gets them free</li>
+        <li><b>Trim the evidence:</b> judges read the 5 best snippets (~1,000 tokens), not every page (~6,000)</li>
+        <li><b>Prompt caching:</b> all 3 judges read the same evidence, so it's cached (Anthropic bills cached reads at 10%)</li>
+        <li><b>Cheap model first:</b> run the 3-judge panel only when it's unsure or it's a health claim</li>
+        <li><b>Match by meaning:</b> catch reworded rumors, not just exact text</li>
+        <li><b>Batch pre-checks:</b> check trending rumors overnight at half price</li>
       </ul>
     </div>
     <div class="card">
-      <h3>⏱️ Less waiting</h3>
+      <h3>⏱️ Less waiting (goal: ~40 s → ~20 s)</h3>
       <ul>
-        <li>Show the verdict first and the details after</li>
-        <li>Stop searching once we find a strong source like a fact-check</li>
-        <li>Keep the server awake and pre-check rumors that are going viral</li>
+        <li><b>Send the saved reply:</b> repeats ~13 s → ~2 s</li>
+        <li><b>Stop searching early</b> at the first strong source</li>
+        <li><b>Verdict first,</b> the reply fills in after</li>
+        <li><b>Small models</b> for finding claims and writing the reply</li>
+        <li><b>Keep the server awake</b> with a small paid plan (about $7/month)</li>
       </ul>
+      <p class="small">Estimates and targets, not built or measured yet.</p>
     </div>
   </div>
 </section>
