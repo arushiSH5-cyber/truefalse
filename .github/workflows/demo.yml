@@ -5,7 +5,7 @@ name: Web app site
 on:
   push:
     branches: [main]
-    paths: ["web/**", ".github/workflows/demo.yml"]
+    paths: ["web/**", "docs/how-it-works-3d.html", ".github/workflows/demo.yml"]
   # (also run by hand after setting TRUEFALSE_API_URL)
   workflow_dispatch:
 
