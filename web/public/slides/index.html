@@ -200,10 +200,33 @@ td, th { border-bottom: 2px dashed color-mix(in srgb, var(--line) 30%, transpare
   <div class="grid3">
     <div class="card"><h3>🔥 Token burn</h3><p>One text check is about <b>8 to 15 AI calls</b>: find the claims, research (up to 8 searches), <b>3 judges</b>, a grounding check, then the reply. Photos and voice notes add more. Three judges means roughly three times the judging cost.</p></div>
     <div class="card"><h3>💸 Cost vs. free</h3><p>On top paid models we estimate about <b>$0.30 per claim</b>. On Gemini's free tier it costs nothing, but there are daily limits, so the shared demo stops at <b>100 checks a day</b>.</p></div>
-    <div class="card"><h3>🐢 Speed</h3><p>A check takes about 30 to 90 seconds. The free server sleeps when idle, and the first check after that took <b>52 seconds</b> just to wake it.</p></div>
+    <div class="card"><h3>🐢 Speed</h3><p>We timed it: about <b>10 to 15 seconds</b> for a message we checked before, about <b>40 seconds</b> for a brand-new claim, and about <b>50 seconds more</b> if the free server was asleep.</p></div>
     <div class="card"><h3>📚 Evidence gaps</h3><p>No good source means <b>Unverified</b> (vitamin C, bulls). And sometimes there's only one source, like Wikipedia for the honey myth.</p></div>
     <div class="card"><h3>🔁 Same evidence, paid 3 times</h3><p>Each of the three judges reads <b>all</b> the evidence. More judges means fewer mistakes, but every extra judge costs tokens and time.</p></div>
     <div class="card"><h3>🔒 Closed platforms</h3><p>Instagram and Facebook posts often hide behind a login, so we only see the public preview, or nothing.</p></div>
+  </div>
+</section>
+
+<!-- Plan for tokens and latency -->
+<section class="slide bg-pink">
+  <h2>How we plan to fix them</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>🔥 Fewer tokens</h3>
+      <ul>
+        <li>Try one cheap model first, and call the 3 judges only when it isn't sure</li>
+        <li>Shrink the evidence to the sentences that matter before the judges read it</li>
+        <li>Save answers to viral rumors so the next person gets them free</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>⏱️ Less waiting</h3>
+      <ul>
+        <li>Show the verdict first and the details after</li>
+        <li>Stop searching once we find a strong source like a fact-check</li>
+        <li>Keep the server awake and pre-check rumors that are going viral</li>
+      </ul>
+    </div>
   </div>
 </section>
 
@@ -566,8 +589,9 @@ if (location.protocol === "file:") {
   document.getElementById("link3d").href = "../../../docs/how-it-works-3d.html";
   document.getElementById("link2d").href = "../../../docs/how-it-works.html";
 } else {
-  document.getElementById("link3d").href = "https://github.com/arushiSH5-cyber/truefalse/blob/main/docs/how-it-works-3d.html";
-  document.getElementById("link2d").href = "https://github.com/arushiSH5-cyber/truefalse/blob/main/docs/how-it-works.html";
+  // Published next to the app by the site workflow: /truefalse/how-it-works-3d.html
+  document.getElementById("link3d").href = "../how-it-works-3d.html";
+  document.getElementById("link2d").href = "../how-it-works.html";
 }
 
 // ---- Navigation --------------------------------------------------------------------------------
