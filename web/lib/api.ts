@@ -1,4 +1,5 @@
 import { DEMO, demoJob } from "@/lib/demo";
+import { instantJob } from "@/lib/instant";
 import { pickedLanguage } from "@/lib/lang";
 
 export type Verdict = "true" | "misleading" | "false" | "unverified";
@@ -115,6 +116,8 @@ export async function submitCheck(form: FormData): Promise<string> {
 
 export async function getJob(id: string): Promise<JobRecord | null> {
   if (DEMO) return demoJob(id);
+  const saved = instantJob(id);
+  if (saved) return saved;
   const res = await fetch(`${API_URL}/api/check/${encodeURIComponent(id)}`, { cache: "no-store" });
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`Error ${res.status}`);

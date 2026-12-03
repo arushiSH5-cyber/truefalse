@@ -7,6 +7,7 @@ import Doodle from "@/components/Doodle";
 import { getStatus, type ServerState, submitCheck } from "@/lib/api";
 import { fitPhoto } from "@/lib/browser";
 import { STATIC } from "@/lib/demo";
+import { findInstant } from "@/lib/instant";
 import { useLabels } from "@/lib/i18n";
 
 const MAX_BYTES = 20 * 1024 * 1024;
@@ -124,6 +125,8 @@ export default function CheckForm() {
     e.preventDefault();
     setError(null);
     if (!text.trim() && !file) return setError(t.emptyError);
+    const quick = !file && findInstant(text);
+    if (quick) return router.push(STATIC ? `/result/saved/?id=${quick.id}` : `/result/${quick.id}`);
     setBusy(true);
     try {
       const ready = file && (await fitPhoto(file));
