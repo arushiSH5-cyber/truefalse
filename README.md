@@ -98,7 +98,13 @@ live by the judges). It is served with the app at `/slides/`
 
 Explainers: [docs/how-it-works.html](docs/how-it-works.html) (with a judge-vote simulator and a
 presentation script) and [docs/how-it-works-3d.html](docs/how-it-works-3d.html) (3D, top to
-bottom). Open them in a browser; the 3D one needs internet for its 3D library.
+bottom). Both are also live next to the app:
+[2D](https://arushish5-cyber.github.io/truefalse/how-it-works.html) and
+[3D](https://arushish5-cyber.github.io/truefalse/how-it-works-3d.html). The 3D one needs internet
+for its 3D library.
+
+Submission files: the report ([docs/submission/TrueFalse-report.pdf](docs/submission/TrueFalse-report.pdf))
+and the class slides ([docs/submission/TrueFalse-slides.pptx](docs/submission/TrueFalse-slides.pptx)).
 
 **Keys:** Gemini alone works (three different Gemini models judge). Add `OPENAI_API_KEY` and/or
 `ANTHROPIC_API_KEY` with `python3 scripts/set_key.py` to get judges from different companies.
