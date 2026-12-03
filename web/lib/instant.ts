@@ -16,36 +16,43 @@ export interface InstantExample {
 
 export const INSTANT: InstantExample[] = [
   {
-    "id": "instant-lemon",
-    "text": "Drinking hot lemon water cures cancer. Share before they delete this!",
+    "id": "instant-bananas",
+    "text": "Bananas are slightly radioactive.",
     "result": {
-      "verdict": "false",
-      "verdict_label": "False",
+      "verdict": "true",
+      "verdict_label": "True",
       "confidence": "medium",
       "language": "en",
-      "reply_text": "🔴 FALSE\n\nExperts confirm there is no proof that hot lemon water cures cancer. This is just a false rumor on the internet.\n\nConfidence: Medium\n\n🩺 Warning: following this advice could harm your health. Do not try it, and do not stop medicine a doctor gave you. We are not doctors. Please talk to a doctor, nurse, or pharmacist before changing any treatment.\n\nSources:\n1. List of unproven methods against COVID-19 (Wikipedia)\nhttps://en.wikipedia.org/wiki/List_of_unproven_methods_against_COVID-19\n\n📤 Forward this:\nI checked this: hot lemon water does not cure cancer. Experts and official sources confirm it is just a false rumor.\nhttps://en.wikipedia.org/wiki/List_of_unproven_methods_against_COVID-19",
-      "explanation": "Experts confirm there is no proof that hot lemon water cures cancer. This is just a false rumor on the internet.",
-      "correction": "I checked this: hot lemon water does not cure cancer. Experts and official sources confirm it is just a false rumor.\nhttps://en.wikipedia.org/wiki/List_of_unproven_methods_against_COVID-19",
+      "reply_text": "🟢 TRUE\n\nBananas have a tiny bit of natural radiation because of the potassium inside them. But do not worry, they are completely safe to eat.\n\nConfidence: Medium\n\nSources:\n1. Banana equivalent dose (Wikipedia)\nhttps://en.wikipedia.org/wiki/Banana_equivalent_dose\n2. Potassium-40 (Wikipedia)\nhttps://en.wikipedia.org/wiki/Potassium-40\n\n📤 Forward this:\nI checked this: bananas are actually slightly radioactive because of natural potassium, but they are totally safe to eat.\nhttps://en.wikipedia.org/wiki/Banana_equivalent_dose",
+      "explanation": "Bananas have a tiny bit of natural radiation because of the potassium inside them. But do not worry, they are completely safe to eat.",
+      "correction": "I checked this: bananas are actually slightly radioactive because of natural potassium, but they are totally safe to eat.\nhttps://en.wikipedia.org/wiki/Banana_equivalent_dose",
       "confidence_label": "Confidence: Medium",
       "sources_heading": "Sources",
       "forward_heading": "Forward this",
       "warnings": [],
       "sources": [
         {
-          "title": "List of unproven methods against COVID-19",
-          "url": "https://en.wikipedia.org/wiki/List_of_unproven_methods_against_COVID-19",
+          "title": "Banana equivalent dose",
+          "url": "https://en.wikipedia.org/wiki/Banana_equivalent_dose",
+          "publisher": "Wikipedia",
+          "tier": 3,
+          "published": null
+        },
+        {
+          "title": "Potassium-40",
+          "url": "https://en.wikipedia.org/wiki/Potassium-40",
           "publisher": "Wikipedia",
           "tier": 3,
           "published": null
         }
       ],
       "claims": [
-        "Drinking hot lemon water cures cancer."
+        "Bananas are slightly radioactive."
       ],
       "claim_results": [
         {
-          "claim": "Drinking hot lemon water cures cancer.",
-          "verdict": "false"
+          "claim": "Bananas are slightly radioactive.",
+          "verdict": "true"
         }
       ],
       "needs_human_review": false,
@@ -54,43 +61,43 @@ export const INSTANT: InstantExample[] = [
     }
   },
   {
-    "id": "instant-brain",
-    "text": "We only use 10% of our brain.",
+    "id": "instant-carrots",
+    "text": "Eating carrots helps you see in the dark.",
     "result": {
-      "verdict": "false",
-      "verdict_label": "False",
+      "verdict": "misleading",
+      "verdict_label": "Misleading",
       "confidence": "medium",
       "language": "en",
-      "reply_text": "🔴 FALSE\n\nScientists have shown we use almost all of our brain every day. The idea that we only use 10 percent is just a myth.\n\nConfidence: Medium\n\nSources:\n1. List of common misconceptions about science, technology, and mathematics (Wikipedia)\nhttps://en.wikipedia.org/wiki/List_of_common_misconceptions_about_science,_technology,_and_mathematics\n2. Ten-percent-of-the-brain myth (Wikipedia)\nhttps://en.wikipedia.org/wiki/Ten-percent-of-the-brain_myth\n\n📤 Forward this:\nI checked this: we actually use almost all of our brain, not just 10 percent. Science and brain scans show this is just a myth.\nhttps://en.wikipedia.org/wiki/List_of_common_misconceptions_about_science,_technology,_and_mathematics",
-      "explanation": "Scientists have shown we use almost all of our brain every day. The idea that we only use 10 percent is just a myth.",
-      "correction": "I checked this: we actually use almost all of our brain, not just 10 percent. Science and brain scans show this is just a myth.\nhttps://en.wikipedia.org/wiki/List_of_common_misconceptions_about_science,_technology,_and_mathematics",
+      "reply_text": "🟠 MISLEADING\n\nEating carrots does not give you super night vision unless you lack vitamin A. This story started as a trick during the war.\n\nConfidence: Medium\n\n🩺 We are not doctors. Please talk to a doctor, nurse, or pharmacist before changing any treatment.\n\nSources:\n1. Carrot (Wikipedia)\nhttps://en.wikipedia.org/wiki/Carrot\n2. List of common misconceptions about science, technology, and mathematics (Wikipedia)\nhttps://en.wikipedia.org/wiki/List_of_common_misconceptions_about_science,_technology,_and_mathematics\n\n📤 Forward this:\nI checked this: eating carrots does not give you super night vision unless you already lack vitamin A. The idea started as a wartime trick to hide new radar.\nhttps://en.wikipedia.org/wiki/Carrot",
+      "explanation": "Eating carrots does not give you super night vision unless you lack vitamin A. This story started as a trick during the war.",
+      "correction": "I checked this: eating carrots does not give you super night vision unless you already lack vitamin A. The idea started as a wartime trick to hide new radar.\nhttps://en.wikipedia.org/wiki/Carrot",
       "confidence_label": "Confidence: Medium",
       "sources_heading": "Sources",
       "forward_heading": "Forward this",
       "warnings": [],
       "sources": [
         {
-          "title": "List of common misconceptions about science, technology, and mathematics",
-          "url": "https://en.wikipedia.org/wiki/List_of_common_misconceptions_about_science,_technology,_and_mathematics",
+          "title": "Carrot",
+          "url": "https://en.wikipedia.org/wiki/Carrot",
           "publisher": "Wikipedia",
           "tier": 3,
           "published": null
         },
         {
-          "title": "Ten-percent-of-the-brain myth",
-          "url": "https://en.wikipedia.org/wiki/Ten-percent-of-the-brain_myth",
+          "title": "List of common misconceptions about science, technology, and mathematics",
+          "url": "https://en.wikipedia.org/wiki/List_of_common_misconceptions_about_science,_technology,_and_mathematics",
           "publisher": "Wikipedia",
           "tier": 3,
           "published": null
         }
       ],
       "claims": [
-        "We only use 10% of our brain."
+        "Eating carrots helps you see in the dark."
       ],
       "claim_results": [
         {
-          "claim": "We only use 10% of our brain.",
-          "verdict": "false"
+          "claim": "Eating carrots helps you see in the dark.",
+          "verdict": "misleading"
         }
       ],
       "needs_human_review": false,
@@ -100,34 +107,34 @@ export const INSTANT: InstantExample[] = [
   },
   {
     "id": "instant-photo",
-    "text": "Photo: Aunty's garlic forward (forward-screenshot.png)",
+    "text": "Photo: a forward saying we only use 10% of our brain (forward-screenshot.png)",
     "result": {
       "verdict": "false",
       "verdict_label": "False",
-      "confidence": "low",
+      "confidence": "high",
       "language": "en",
-      "reply_text": "🔴 FALSE\n\nEating garlic is good for you, but doctors say it does not protect against the coronavirus. There is no proof that it works as medicine.\n\nConfidence: Low\n\n🩺 Warning: following this advice could harm your health. Do not try it, and do not stop medicine a doctor gave you. We are not doctors. Please talk to a doctor, nurse, or pharmacist before changing any treatment.\n\nSources:\n1. List of unproven methods against COVID-19 (Wikipedia)\nhttps://en.wikipedia.org/wiki/List_of_unproven_methods_against_COVID-19\n\n📤 Forward this:\nI checked this: eating garlic does not protect you from the coronavirus. Health experts confirm there is no evidence to support this claim.\nhttps://en.wikipedia.org/wiki/List_of_unproven_methods_against_COVID-19",
-      "explanation": "Eating garlic is good for you, but doctors say it does not protect against the coronavirus. There is no proof that it works as medicine.",
-      "correction": "I checked this: eating garlic does not protect you from the coronavirus. Health experts confirm there is no evidence to support this claim.\nhttps://en.wikipedia.org/wiki/List_of_unproven_methods_against_COVID-19",
-      "confidence_label": "Confidence: Low",
+      "reply_text": "🔴 FALSE\n\nBrain scans show we use almost all of our brain. The idea that we only use ten percent is just a myth.\n\nConfidence: High\n\nSources:\n1. Evolution of the Human Brain and the Myth of its Ten-Percent Use (Social Evolution &amp; History)\nhttps://www.semanticscholar.org/paper/71d14b2c73eccf1879ab2685f4d2fd8b64e1d6ef\n\n📤 Forward this:\nI checked this: we actually use almost all of our brain, not just ten percent. Science shows this idea is just a myth.\nhttps://www.semanticscholar.org/paper/71d14b2c73eccf1879ab2685f4d2fd8b64e1d6ef",
+      "explanation": "Brain scans show we use almost all of our brain. The idea that we only use ten percent is just a myth.",
+      "correction": "I checked this: we actually use almost all of our brain, not just ten percent. Science shows this idea is just a myth.\nhttps://www.semanticscholar.org/paper/71d14b2c73eccf1879ab2685f4d2fd8b64e1d6ef",
+      "confidence_label": "Confidence: High",
       "sources_heading": "Sources",
       "forward_heading": "Forward this",
       "warnings": [],
       "sources": [
         {
-          "title": "List of unproven methods against COVID-19",
-          "url": "https://en.wikipedia.org/wiki/List_of_unproven_methods_against_COVID-19",
-          "publisher": "Wikipedia",
-          "tier": 3,
-          "published": null
+          "title": "Evolution of the Human Brain and the Myth of its Ten-Percent Use",
+          "url": "https://www.semanticscholar.org/paper/71d14b2c73eccf1879ab2685f4d2fd8b64e1d6ef",
+          "publisher": "Social Evolution &amp; History",
+          "tier": 1,
+          "published": "2024-09-30"
         }
       ],
       "claims": [
-        "Eating garlic protects you from the coronavirus."
+        "Scientists say we only use 10% of our brain!"
       ],
       "claim_results": [
         {
-          "claim": "Eating garlic protects you from the coronavirus.",
+          "claim": "Scientists say we only use 10% of our brain!",
           "verdict": "false"
         }
       ],
@@ -135,7 +142,7 @@ export const INSTANT: InstantExample[] = [
       "ai_overall": "no_signal",
       "ai_signals": []
     },
-    "sha256": "fc76d8bb2e2cdc2159d49197b3d14c3be929cd909e0751aaaa382001a06563e3"
+    "sha256": "06d49e29afe621535fc54154cd0d561184cecfdf416995c4e758b3118f094d2a"
   }
 ] as unknown as InstantExample[];
 

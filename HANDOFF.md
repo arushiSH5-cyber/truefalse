@@ -9,18 +9,19 @@ Everything below is on `main`. Due: **Dec 3, 11:59 pm**.
 | Live app | https://arushish5-cyber.github.io/truefalse |
 | 3D explainer | https://arushish5-cyber.github.io/truefalse/how-it-works-3d.html |
 | Web slides | https://arushish5-cyber.github.io/truefalse/slides/ |
-| Class slides (Google, **v5**) | https://docs.google.com/presentation/d/15DC6tD7b7kb5l0d8w7lfVK-8qLoGTrtUhrEFjOyXjZk/edit |
-| Report (Google, **v4 FINAL**, 5 pages) | https://docs.google.com/document/d/1caBuJJ1nQi7sY0dHZPCFZfRTxusE1c40ESMzVX7R91o/edit |
+| **Everything in one place (Drive folder)** | https://drive.google.com/drive/folders/1oJoBerG0fn72Q3IYOtAzUOEq5Zw95nym |
+| Class slides (Google, final) | https://docs.google.com/presentation/d/1imk_yW0lA4_oVoTkPrRT184Cf7MqPYX2-1XnMJHTgdU/edit |
+| Report (Google, final, 5 pages) | https://docs.google.com/document/d/1caBuJJ1nQi7sY0dHZPCFZfRTxusE1c40ESMzVX7R91o/edit |
 | Report PDF and slides in the repo | `docs/submission/` |
-| Demo photo | `web/public/demo-kit/forward-screenshot.png` (also at `/truefalse/demo-kit/forward-screenshot.png` on the site) |
+| Demo photo (10% brain forward) | `web/public/demo-kit/forward-screenshot.png` (also at `/truefalse/demo-kit/forward-screenshot.png` on the site) |
 
 ## Demo plan (about 3 minutes)
 
 1. Open the live app. Point out it installs like an app (Add to Home Screen).
-2. **Instant examples.** These are real answers the live checker gave earlier, saved because the free server is slow:
-   - Type: `Drinking hot lemon water cures cancer. Share before they delete this!` → **False**
-   - Type: `We only use 10% of our brain.` → **False**
-   - Tap **Upload** and pick `forward-screenshot.png` (Aunty's garlic forward) → **False**
+2. **Instant examples.** These are real answers the live checker gave earlier, saved because the free server is slow. All three cite on-topic sources:
+   - Type: `Bananas are slightly radioactive.` → **True** (Banana equivalent dose, Potassium-40)
+   - Type: `Eating carrots helps you see in the dark.` → **Misleading** (Carrot, common misconceptions)
+   - Tap **Upload** and pick `forward-screenshot.png` (a forward saying we only use 10% of our brain) → **False** (a paper on the ten-percent myth)
    - Or tap any of them under "Try one (instant answer)" on the home page.
 3. **One live check.** Type something new and say: "A new claim takes about 40 to 70 seconds on our free server." Talk while it runs.
 4. Show the **Quiz** tab (true-or-false game, no AI, instant) and the **For you** tab (myth busters and real fact-checker articles).
@@ -46,9 +47,9 @@ Before presenting, open the app once so the server is awake (it sleeps after abo
 - [ ] **Report:** add team names and "who did what" (marked with brackets in the Google Doc).
 - [ ] **Report:** one line still says chatbots "often give no sources". Soften it to match the slides ("chatbots can answer well, with sources, if you think to ask"). Edit it in the Google Doc.
 - [ ] **Re-export the report PDF** after those edits and replace `docs/submission/TrueFalse-report.pdf`.
-- [ ] **Drive cleanup:** delete the old copies so you submit the right files. Keep only slides **v5** and report **v4 FINAL**. Delete:
+- [ ] **Drive cleanup:** submit only what's in the "TrueFalse – Final Submission (CS-152)" folder. Outside it, delete the old copies:
   - report: original, simple, v3, both "OLD DRAFT" v4 files
-  - slides: v1, v2, v3, v4
+  - slides: v1, v2, v3, v4, and "OLD – slides v5 – delete"
 - [ ] **Submit** the slides, the report and the repo link.
 
 ## What's left (after the deadline, optional)
@@ -67,7 +68,7 @@ Before presenting, open the app once so the server is awake (it sleeps after abo
 ## Done today
 
 - **3D explainer:** pastel redesign, live on the site; the 2D page was removed.
-- **Slides v5:**
+- **Slides (final):**
   - honest "Why not just ask ChatGPT?"
   - token burn with a worked example
   - latency with measured times
@@ -76,6 +77,6 @@ Before presenting, open the app once so the server is awake (it sleeps after abo
 - **Report v4 FINAL:** 5 pages, simple words.
 - **App:**
   - Quiz tab
-  - instant demo answers (2 texts and 1 photo)
+  - instant demo answers (bananas, carrots, brain photo)
   - all 413 backend tests pass; CI and the Pages build pass
 - **Git history:** cleaned, so the repo shows a single contributor.
